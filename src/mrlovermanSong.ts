@@ -1,14 +1,14 @@
 import { buildSongEngine, SongConfig } from './lyricEngine';
 
-// 30s excerpt of "mr. loverman" (ricky montgomery, sanGee cover), cut from 0:45.
+// 30s excerpt of "mr. loverman" (ricky montgomery, sanGee cover), cut at 1:05.55 of the
+// source so the clip opens on "I'm headed straight for the floor".
 export const MRLOVERMAN_DURATION_SEC = 30;
 export const MRLOVERMAN_FPS = 60;
 export const MRLOVERMAN_FRAMES = Math.round(MRLOVERMAN_DURATION_SEC * MRLOVERMAN_FPS); // 1800
 
 // Word onsets measured with scripts/word_timings.py (faster-whisper medium.en) on
-// public/mr-loverman.mp3, the exact file Remotion plays. Segment ends are capped so
-// a word types at a readable speed instead of stretching across the singer's breath.
-// Whisper heard "loverman" as one word; the split follows the letter count.
+// public/mr-loverman.mp3, the exact file Remotion plays. Segment ends are capped at
+// 0.12s/letter + 0.3s so a held note does not type one word across two seconds.
 // Verified by: python scripts/sync_audit.py src/mrlovermanSong.ts lyrics/mr-loverman.txt lyrics/mr-loverman.words.txt
 export const MRLOVERMAN_CONFIG: SongConfig = {
   audioFile: 'mr-loverman.mp3',
@@ -34,18 +34,17 @@ export const MRLOVERMAN_CONFIG: SongConfig = {
       path: '~/night-drive (loop*)',
       cmd: '$ play --track mr-loverman.mp3',
       infoLine: 'pixel night drive · 30s loop',
-      warnAtSec: 19.8,
-      warnLine: 'headed straight for the floor',
-      doneAtSec: 29.3,
+      warnAtSec: 17.0,
+      warnLine: 'leaving me daft and dim',
+      doneAtSec: 26.3,
     },
   },
   // Scenes read the active row from here: without these the cursor never leaves row 02.
   rowTransitions: [
-    { fromRow: 2, toRow: 3, tMove: 4.75, glideDur: 0.22, toCol: 0 },
-    { fromRow: 3, toRow: 4, tMove: 9.5, glideDur: 0.22, toCol: 0 },
-    { fromRow: 4, toRow: 5, tMove: 15.85, glideDur: 0.22, toCol: 0 },
-    { fromRow: 5, toRow: 6, tMove: 19.55, glideDur: 0.22, toCol: 0 },
-    { fromRow: 6, toRow: 7, tMove: 25.05, glideDur: 0.22, toCol: 0 },
+    { fromRow: 2, toRow: 3, tMove: 4.9, glideDur: 0.22, toCol: 0 },
+    { fromRow: 3, toRow: 4, tMove: 10.9, glideDur: 0.22, toCol: 0 },
+    { fromRow: 4, toRow: 5, tMove: 16.85, glideDur: 0.22, toCol: 0 },
+    { fromRow: 5, toRow: 6, tMove: 21.95, glideDur: 0.22, toCol: 0 },
   ],
   popups: [],
   lines: [
@@ -60,78 +59,71 @@ export const MRLOVERMAN_CONFIG: SongConfig = {
     {
       ln: '03',
       scope: 's-v1',
-      verse: 'chorus',
+      verse: 'verse',
       tabs: 0,
       segments: [
-        { text: "I'm ", cls: 'pron', a: 0.0, b: 0.54 },
-        { text: 'Mr. ', cls: 'kw', a: 1.32, b: 1.86 },
-        { text: 'Loverman,', cls: 'fn', a: 2.64, b: 3.62 },
+        { text: "I'm ", cls: 'pron', a: 0.0, b: 0.56 },
+        { text: 'headed ', cls: 'fn', a: 0.56, b: 0.98 },
+        { text: 'straight ', cls: 'fn', a: 0.98, b: 1.76 },
+        { text: 'for ', cls: 'kw', a: 1.76, b: 2.46 },
+        { text: 'the ', cls: 'kw', a: 2.46, b: 2.68 },
+        { text: 'floor.', cls: 'fn', a: 2.68, b: 3.46 },
       ],
     },
     {
       ln: '04',
       scope: 's-v1',
-      verse: 'chorus',
+      verse: 'verse',
       tabs: 0,
       segments: [
-        { text: 'And ', cls: 'kw', a: 5.0, b: 5.66 },
-        { text: 'I ', cls: 'pron', a: 6.34, b: 6.76 },
-        { text: 'miss ', cls: 'fn', a: 6.84, b: 7.24 },
-        { text: 'my ', cls: 'pron', a: 7.24, b: 7.78 },
-        { text: 'lover, ', cls: 'fn', a: 7.92, b: 8.82 },
-        { text: 'man', cls: 'kw', a: 8.9, b: 9.56 },
+        { text: 'The ', cls: 'kw', a: 5.1, b: 5.88 },
+        { text: 'alcohol ', cls: 'fn', a: 5.9, b: 6.66 },
+        { text: 'served ', cls: 'fn', a: 6.66, b: 7.64 },
+        { text: 'its ', cls: 'pron', a: 7.64, b: 8.42 },
+        { text: 'tour.', cls: 'fn', a: 8.46, b: 9.36 },
       ],
     },
     {
       ln: '05',
       scope: 's-v1',
-      verse: 'chorus',
+      verse: 'verse',
       tabs: 0,
       segments: [
-        { text: "I'm ", cls: 'pron', a: 9.74, b: 10.28 },
-        { text: 'Mr. ', cls: 'kw', a: 12.78, b: 13.32 },
-        { text: 'Loverman,', cls: 'fn', a: 13.86, b: 15.12 },
+        { text: 'And ', cls: 'kw', a: 11.08, b: 11.52 },
+        { text: "it's ", cls: 'pron', a: 11.52, b: 12.0 },
+        { text: 'headed ', cls: 'fn', a: 12.0, b: 12.46 },
+        { text: 'straight ', cls: 'fn', a: 12.46, b: 13.2 },
+        { text: 'for ', cls: 'kw', a: 13.2, b: 13.72 },
+        { text: 'my ', cls: 'pron', a: 13.72, b: 14.12 },
+        { text: 'skin', cls: 'fn', a: 14.12, b: 14.9 },
       ],
     },
     {
       ln: '06',
       scope: 's-v1',
-      verse: 'chorus',
+      verse: 'verse',
       tabs: 0,
       segments: [
-        { text: 'Oh, ', cls: 'kw', a: 16.08, b: 16.62 },
-        { text: 'and ', cls: 'kw', a: 17.1, b: 17.76 },
-        { text: 'I ', cls: 'pron', a: 17.76, b: 18.18 },
-        { text: 'miss ', cls: 'fn', a: 18.38, b: 18.76 },
-        { text: 'my ', cls: 'pron', a: 18.76, b: 19.28 },
-        { text: 'lover', cls: 'fn', a: 19.28, b: 19.82 },
+        { text: 'Leaving ', cls: 'fn', a: 17.04, b: 17.78 },
+        { text: 'me ', cls: 'pron', a: 17.78, b: 18.44 },
+        { text: 'daft ', cls: 'fn', a: 18.48, b: 19.38 },
+        { text: 'and ', cls: 'kw', a: 20.24, b: 21.02 },
+        { text: 'dim', cls: 'fn', a: 21.48, b: 22.12 },
       ],
     },
     {
       ln: '07',
-      scope: 's-v2',
+      scope: 's-v1',
       verse: 'verse',
       tabs: 0,
       segments: [
-        { text: "I'm ", cls: 'pron', a: 19.82, b: 20.36 },
-        { text: 'headed ', cls: 'fn', a: 21.12, b: 21.52 },
-        { text: 'straight ', cls: 'fn', a: 21.52, b: 22.3 },
-        { text: 'for ', cls: 'kw', a: 22.3, b: 22.96 },
-        { text: 'the ', cls: 'kw', a: 23.02, b: 23.24 },
-        { text: 'floor.', cls: 'fn', a: 23.24, b: 24.04 },
-      ],
-    },
-    {
-      ln: '08',
-      scope: 's-v2',
-      verse: 'verse',
-      tabs: 0,
-      segments: [
-        { text: 'The ', cls: 'kw', a: 25.34, b: 26.0 },
-        { text: 'alcohol ', cls: 'fn', a: 26.42, b: 27.18 },
-        { text: 'served ', cls: 'fn', a: 27.18, b: 28.02 },
-        { text: 'its ', cls: 'pron', a: 28.2, b: 28.86 },
-        { text: 'tour.', cls: 'fn', a: 28.98, b: 29.7 },
+        { text: "I've ", cls: 'pron', a: 22.12, b: 23.02 },
+        { text: 'got ', cls: 'kw', a: 23.5, b: 23.74 },
+        { text: 'this ', cls: 'kw', a: 23.74, b: 24.18 },
+        { text: 'shake ', cls: 'fn', a: 24.18, b: 24.76 },
+        { text: 'in ', cls: 'kw', a: 24.76, b: 25.12 },
+        { text: 'my ', cls: 'pron', a: 25.12, b: 25.54 },
+        { text: 'legs', cls: 'fn', a: 25.54, b: 26.32 },
       ],
     },
   ],

@@ -89,17 +89,16 @@ export const SONGS: Readonly<Record<SongId, SongEntry>> = {
     fps: MRLOVERMAN_FPS,
     frames: MRLOVERMAN_FRAMES,
     plainLines: {
-      2: "I'm Mr. Loverman,",
-      3: 'And I miss my lover, man',
-      4: "I'm Mr. Loverman,",
-      5: 'Oh, and I miss my lover',
-      6: "I'm headed straight for the floor.",
-      7: 'The alcohol served its tour.',
+      2: "I'm headed straight for the floor.",
+      3: 'The alcohol served its tour.',
+      4: "And it's headed straight for my skin",
+      5: 'Leaving me daft and dim',
+      6: "I've got this shake in my legs",
     },
     chatMeta: {
       contactName: 'her',
       avatarLetter: 'h',
-      incomingRows: [3, 5, 7],
+      incomingRows: [3, 5],
     },
   },
 };
