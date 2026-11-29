@@ -39,7 +39,14 @@ export const MRLOVERMAN_CONFIG: SongConfig = {
       doneAtSec: 29.3,
     },
   },
-  rowTransitions: [],
+  // Scenes read the active row from here: without these the cursor never leaves row 02.
+  rowTransitions: [
+    { fromRow: 2, toRow: 3, tMove: 4.75, glideDur: 0.22, toCol: 0 },
+    { fromRow: 3, toRow: 4, tMove: 9.5, glideDur: 0.22, toCol: 0 },
+    { fromRow: 4, toRow: 5, tMove: 15.85, glideDur: 0.22, toCol: 0 },
+    { fromRow: 5, toRow: 6, tMove: 19.55, glideDur: 0.22, toCol: 0 },
+    { fromRow: 6, toRow: 7, tMove: 25.05, glideDur: 0.22, toCol: 0 },
+  ],
   popups: [],
   lines: [
     {

@@ -38,7 +38,7 @@ const GLYPHS: Record<string, string> = {
   '-': '...../...../...../#####/...../...../.....',
 };
 
-export const PX = 7; // one font pixel
+export const PX = 8; // one font pixel
 export const CHAR_W = 6 * PX; // 5px glyph + 1px letter gap
 export const CHAR_H = 7 * PX;
 

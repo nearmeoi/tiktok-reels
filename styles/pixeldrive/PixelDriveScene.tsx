@@ -4,6 +4,7 @@ import { CustomSongPayload, resolveSong, SongId } from '../../src/songRegistry';
 import { blinkOpacity, buildLayout, buildScrollTrack, charOpacity } from '../shared/lyricLayout';
 import { SongAudio } from '../shared/SongAudio';
 import { CHAR_W, PixelGlyph } from './pixelFont';
+import { ScooterSprite, SPRITE_H, SPRITE_W } from './scooterSprite';
 import './style.css';
 
 // Fixed camera: the car stays put and the night city slides past it, the same
@@ -12,21 +13,21 @@ const SCREEN_W = 1080;
 const TILE = 2160; // one seamless repeat of the parallax art
 
 // Lyric page: pixel glyphs in the sky band above the treeline.
-const MAX_CHARS = 20;
-const LINE_H = 74;
-const GAP = 34;
-const ANCHOR = 540;
+const MAX_CHARS = 18;
+const LINE_H = 84;
+const GAP = 38;
+const ANCHOR = 560;
 
 const rand = (i: number) => {
   const v = Math.sin(i * 127.1 + 311.7) * 43758.5453;
   return v - Math.floor(v);
 };
 
-const BUILDINGS = Array.from({ length: 9 }, (_, i) => ({
-  x: i * 245 + Math.round(rand(i + 31) * 60),
-  w: 130 + Math.round(rand(i + 71) * 90),
-  h: 60 + Math.round(rand(i + 111) * 80),
-  wins: 2 + Math.floor(rand(i + 151) * 4),
+const BUILDINGS = Array.from({ length: 5 }, (_, i) => ({
+  x: i * 440 + Math.round(rand(i + 31) * 40),
+  w: 250 + Math.round(rand(i + 71) * 120),
+  h: 120 + Math.round(rand(i + 111) * 150),
+  wins: 8 + Math.floor(rand(i + 151) * 6),
 }));
 
 const PINES = Array.from({ length: 24 }, (_, i) => ({
@@ -45,34 +46,30 @@ const STARS = [
 const LAMPS = [180, 1260];
 const BENCHES = [720, 1800];
 const LANES = [
-  { y: 1330, h: 6, o: 0.07, v: 420 },
-  { y: 1560, h: 8, o: 0.1, v: 760 },
-  { y: 1830, h: 12, o: 0.13, v: 1200 },
+  { y: 1330, h: 6, o: 0.05, v: 420 },
+  { y: 1560, h: 8, o: 0.07, v: 760 },
+  { y: 1830, h: 12, o: 0.1, v: 1200 },
 ];
 
-const Car: React.FC<{ readonly bob: number }> = ({ bob }) => (
-  <div className="pd-car" style={{ transform: `translate3d(0, ${bob.toFixed(2)}px, 0)` }}>
+// Traced Honda Beat sprite, 5px per art pixel: 500x340, tyres land on --roadline.
+const VEH_PX = 5;
+const VEH_W = SPRITE_W * VEH_PX;
+const VEH_H = SPRITE_H * VEH_PX;
+
+const Scooter: React.FC<{ readonly bob: number }> = ({ bob }) => (
+  <div
+    className="pd-veh"
+    style={{
+      left: (SCREEN_W - VEH_W) / 2,
+      top: 1140 - VEH_H + 24, // tyres sit just past the curb, on the road
+      width: VEH_W,
+      height: VEH_H,
+      transform: `translate3d(0, ${bob.toFixed(2)}px, 0)`,
+    }}
+  >
+    <div className="pd-veh-shadow" />
     <div className="pd-beam" />
-    <div className="pd-car-shadow" />
-    <div className="pd-wheel l" />
-    <div className="pd-wheel r" />
-    <div className="pd-body" />
-    <div className="pd-interior" />
-    <div className="pd-seat" />
-    <div className="pd-windshield" />
-    <div className="pd-glow" />
-    <div className="pd-driver">
-      <div className="pd-shoulders" />
-      <div className="pd-neck" />
-      <div className="pd-head" />
-      <div className="pd-hair" />
-      <div className="pd-beanie" />
-      <div className="pd-brim" />
-      <div className="pd-eye" />
-      <div className="pd-nose" />
-    </div>
-    <div className="pd-headlight" />
-    <div className="pd-taillight" />
+    <ScooterSprite px={VEH_PX} />
   </div>
 );
 
@@ -120,7 +117,7 @@ export const PixelDriveScene: React.FC<{
   const farX = -((t * 34 * drift) % TILE);
   const nearX = -((t * 220 * drift) % TILE);
   const bob = Math.sin(t * 7.2) * 1.5 + Math.sin(t * 13.1) * 0.6;
-  const fade = Math.max(0, Math.min(1, t / 0.6, (config.durationSec - t) / 0.45));
+  const fade = Math.max(0, Math.min(1, (config.durationSec - t) / 0.45));
 
   return (
     <AbsoluteFill className="pd-stage" style={{ opacity: fade }}>
@@ -146,7 +143,15 @@ export const PixelDriveScene: React.FC<{
             {BUILDINGS.map((b, i) => (
               <div key={`b${i}`} className="pd-bldg" style={{ left: off + b.x, width: b.w, height: b.h }}>
                 {Array.from({ length: b.wins }, (_, k) => (
-                  <div key={k} className="pd-win" style={{ left: 14 + k * 26, top: 16 + ((k * 7) % 3) * 20 }} />
+                  <div
+                    key={k}
+                    className="pd-win"
+                    style={{
+                      left: 26 + (k % 4) * 52,
+                      top: 28 + Math.floor(k / 4) * 40,
+                      opacity: (k + i) % 4 === 0 ? 0.22 : 0.6,
+                    }}
+                  />
                 ))}
               </div>
             ))}
@@ -157,8 +162,8 @@ export const PixelDriveScene: React.FC<{
         ))}
       </div>
 
-      <div className="pd-grass" />
-      <div className="pd-shoulder" />
+      <div className="pd-verge" />
+      <div className="pd-verge-line" />
 
       <div className="pd-near" style={{ transform: `translate3d(${nearX.toFixed(1)}px, 0, 0)` }}>
         {[0, TILE].map((off) => (
@@ -173,6 +178,11 @@ export const PixelDriveScene: React.FC<{
             {BENCHES.map((x, i) => (
               <div key={`be${i}`} className="pd-bench" style={{ left: off + x }}>
                 <div className="pd-bench-back" />
+                <div className="pd-bench-back2" />
+                <div className="pd-bench-slat a" />
+                <div className="pd-bench-slat b" />
+                <div className="pd-bench-slat c" />
+                <div className="pd-bench-slat d" />
                 <div className="pd-bench-seat" />
                 <div className="pd-bench-leg l" />
                 <div className="pd-bench-leg r" />
@@ -196,12 +206,12 @@ export const PixelDriveScene: React.FC<{
         />
       ))}
 
-      <Car bob={bob} />
+      <Scooter bob={bob} />
 
       <div className="pd-lyrics">
         <div className="pd-scroll" style={{ transform: `translate3d(0, ${(-scroll).toFixed(2)}px, 0)` }}>
           {lines.map((l, i) => {
-            const isAct = l.rowIdx === actIdx && t >= config.introEndSec;
+            const isAct = l.rowIdx === actIdx;
             const dist = Math.abs(l.rowIdx - actIdx);
             const op = isAct ? 1 : Math.max(0, 0.42 - dist * 0.16);
             const left = (SCREEN_W - l.chars.length * CHAR_W) / 2;
@@ -209,7 +219,7 @@ export const PixelDriveScene: React.FC<{
               <div key={i} className={`pd-line${isAct ? ' on' : ''}`} style={{ top: l.top, left, opacity: op }}>
                 {l.chars.map((c, k) => {
                   const age = t - c.tAppear;
-                  const rise = age < 0 ? 0 : Math.sin(age * 16) * Math.exp(-age * 6) * 9;
+                  const rise = age < 0 ? 0 : Math.sin(age * 16) * Math.exp(-age * 6) * 12;
                   return (
                     <PixelGlyph
                       key={k}
@@ -232,7 +242,7 @@ export const PixelDriveScene: React.FC<{
             style={{
               left: caretLeft,
               top: caretTop,
-              opacity: t >= config.introEndSec ? blinkOpacity(t, caret.isTyping) : 0,
+              opacity: blinkOpacity(t, caret.isTyping),
             }}
           />
         </div>

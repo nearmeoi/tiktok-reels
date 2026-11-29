@@ -6,10 +6,9 @@
   --moon: #92cfff;
   --moon-hi: #a9dcff;
   --moon-lo: #7cb9e6;
-  --skyline: #004b5e;
+  --skyline: #003f4e;
   --silhouette: #045c5b;
-  --grass: #084e6b;
-  --shoulder: #0a4d6b;
+  --verge: #0a4d6b;
   --road: #052035;
   --rim: #182f4e;
   --glow: #9cdef1;
@@ -19,10 +18,8 @@
   --hair: #131926;
   --text: #ecffff;
   --text-dim: #2f6d80;
-  --car: #113b5c;
-  --car-dark: #071a2a;
-  --treeline: 1010px; /* where the pines stand */
-  --roadline: 1140px; /* where the car's wheels touch */
+  --treeline: 1010px; /* pines stand here */
+  --roadline: 1140px; /* wheels touch here */
 }
 
 .pd-stage {
@@ -88,10 +85,9 @@
 
 .pd-win {
   position: absolute;
-  width: 9px;
+  width: 10px;
   height: 12px;
   background: var(--warm);
-  opacity: 0.75;
 }
 
 .pd-pine {
@@ -122,11 +118,11 @@
 }
 .pd-lamp-post {
   position: absolute;
-  left: 30px;
+  left: 29px;
   bottom: 0;
-  width: 8px;
+  width: 10px;
   height: 330px;
-  background: var(--shoulder);
+  background: #083a4f;
 }
 .pd-lamp-globe {
   position: absolute;
@@ -140,65 +136,87 @@
 }
 .pd-lamp-base {
   position: absolute;
-  left: 22px;
+  left: 20px;
   bottom: 0;
-  width: 24px;
-  height: 12px;
+  width: 28px;
+  height: 14px;
   background: var(--rim);
 }
 
 .pd-bench {
   position: absolute;
   bottom: 0;
-  width: 150px;
-  height: 96px;
+  width: 160px;
+  height: 104px;
+  opacity: 0.5;
 }
 .pd-bench-back {
   position: absolute;
-  left: 6px;
+  left: 4px;
   top: 0;
-  width: 138px;
-  height: 26px;
+  width: 152px;
+  height: 8px;
   background: var(--accent);
   opacity: 0.8;
 }
+.pd-bench-back2 {
+  position: absolute;
+  left: 4px;
+  top: 16px;
+  width: 152px;
+  height: 8px;
+  background: var(--accent);
+  opacity: 0.8;
+}
+.pd-bench-slat {
+  position: absolute;
+  top: 0;
+  width: 8px;
+  height: 44px;
+  background: var(--accent);
+  opacity: 0.55;
+}
+.pd-bench-slat.a { left: 10px; }
+.pd-bench-slat.b { left: 52px; }
+.pd-bench-slat.c { left: 94px; }
+.pd-bench-slat.d { left: 136px; }
 .pd-bench-seat {
   position: absolute;
   left: 0;
-  top: 40px;
-  width: 150px;
-  height: 12px;
+  top: 44px;
+  width: 160px;
+  height: 10px;
   background: var(--accent);
   opacity: 0.9;
 }
 .pd-bench-leg {
   position: absolute;
-  top: 52px;
+  top: 54px;
   width: 8px;
-  height: 44px;
-  background: var(--shoulder);
+  height: 50px;
+  background: #1b85ae;
 }
-.pd-bench-leg.l { left: 16px; }
-.pd-bench-leg.r { left: 126px; }
+.pd-bench-leg.l { left: 18px; }
+.pd-bench-leg.r { left: 134px; }
 
 /* ------------------------------------------------------------------- road */
-.pd-grass {
+.pd-verge {
   position: absolute;
   left: 0;
   top: var(--treeline);
   width: 1080px;
-  height: 30px;
-  background: var(--grass);
+  height: 120px;
+  background: linear-gradient(180deg, #084e6b 0, var(--verge) 100%);
 }
 
-.pd-shoulder {
+.pd-verge-line {
   position: absolute;
   left: 0;
-  top: 1040px;
+  top: 1130px;
   width: 1080px;
-  height: 100px;
-  background: var(--shoulder);
-  border-top: 2px solid rgba(31, 151, 198, 0.35);
+  height: 10px;
+  background: var(--accent);
+  opacity: 0.9;
 }
 
 .pd-road {
@@ -217,214 +235,39 @@
   background: repeating-linear-gradient(90deg, var(--accent) 0 90px, transparent 90px 240px);
 }
 
-/* -------------------------------------------------------------------- car */
-.pd-car {
+/* ----------------------------------------------------------------- scooter */
+.pd-veh {
   position: absolute;
-  left: 300px;
-  top: 960px;
-  width: 480px;
-  height: 180px;
   will-change: transform;
+}
+
+.pd-veh-shadow {
+  position: absolute;
+  left: 6%;
+  top: 91%;
+  width: 88%;
+  height: 20px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.55), transparent 70%);
+  filter: blur(3px);
 }
 
 .pd-beam {
   position: absolute;
-  left: 470px;
-  top: 40px;
-  width: 260px;
-  height: 170px;
-  background: radial-gradient(ellipse at 0% 55%, rgba(156, 222, 241, 0.3), transparent 68%);
+  left: 84%;
+  top: 44%;
+  width: 300px;
+  height: 150px;
+  background: radial-gradient(ellipse at 0% 44%, rgba(156, 222, 241, 0.3), transparent 68%);
   filter: blur(6px);
-}
-
-.pd-car-shadow {
-  position: absolute;
-  left: 30px;
-  top: 162px;
-  width: 420px;
-  height: 24px;
-  border-radius: 50%;
-  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.55), transparent 70%);
-  filter: blur(4px);
-}
-
-.pd-wheel {
-  position: absolute;
-  top: 120px;
-  width: 60px;
-  height: 60px;
-  background: #000c12;
-  clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
-}
-.pd-wheel.l { left: 60px; }
-.pd-wheel.r { left: 350px; }
-.pd-wheel::after {
-  content: '';
-  position: absolute;
-  left: 21px;
-  top: 21px;
-  width: 18px;
-  height: 18px;
-  background: var(--rim);
-  clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
-}
-
-.pd-body {
-  position: absolute;
-  left: 0;
-  top: 88px;
-  width: 480px;
-  height: 64px;
-  background: var(--car);
-  clip-path: polygon(0 100%, 3% 62%, 9% 34%, 24% 28%, 95% 30%, 100% 52%, 100% 100%);
-}
-
-.pd-interior {
-  position: absolute;
-  left: 130px;
-  top: 56px;
-  width: 220px;
-  height: 40px;
-  background: var(--car-dark);
-}
-
-.pd-seat {
-  position: absolute;
-  left: 160px;
-  top: 52px;
-  width: 60px;
-  height: 44px;
-  background: #0d2233;
-  clip-path: polygon(8% 0, 92% 0, 100% 100%, 0 100%);
-}
-
-.pd-windshield {
-  position: absolute;
-  left: 330px;
-  top: 34px;
-  width: 70px;
-  height: 58px;
-  background: linear-gradient(180deg, #2a6076, #16394c);
-  clip-path: polygon(62% 0, 100% 0, 100% 100%, 0 100%);
-}
-
-.pd-glow {
-  position: absolute;
-  left: 210px;
-  top: 30px;
-  width: 140px;
-  height: 80px;
-  background: radial-gradient(ellipse, rgba(255, 176, 70, 0.22), transparent 70%);
-}
-
-/* one driver, different from the reference's two passengers */
-.pd-driver {
-  position: absolute;
-  left: 236px;
-  top: 14px;
-  width: 80px;
-  height: 80px;
-}
-
-.pd-shoulders {
-  position: absolute;
-  left: 0;
-  top: 46px;
-  width: 80px;
-  height: 34px;
-  background: var(--shoulder);
-  clip-path: polygon(8% 100%, 0 34%, 22% 0, 78% 0, 100% 34%, 92% 100%);
-}
-
-.pd-neck {
-  position: absolute;
-  left: 30px;
-  top: 38px;
-  width: 14px;
-  height: 12px;
-  background: var(--skin);
-}
-
-.pd-head {
-  position: absolute;
-  left: 22px;
-  top: 4px;
-  width: 40px;
-  height: 40px;
-  background: var(--skin);
-}
-
-.pd-hair {
-  position: absolute;
-  left: 18px;
-  top: 8px;
-  width: 16px;
-  height: 28px;
-  background: var(--hair);
-}
-
-.pd-beanie {
-  position: absolute;
-  left: 18px;
-  top: -4px;
-  width: 48px;
-  height: 18px;
-  background: var(--warm);
-}
-
-.pd-brim {
-  position: absolute;
-  left: 16px;
-  top: 10px;
-  width: 52px;
-  height: 7px;
-  background: #5a2407;
-}
-
-.pd-eye {
-  position: absolute;
-  left: 50px;
-  top: 22px;
-  width: 5px;
-  height: 5px;
-  background: var(--hair);
-}
-
-.pd-nose {
-  position: absolute;
-  left: 60px;
-  top: 24px;
-  width: 6px;
-  height: 8px;
-  background: #e08a2e;
-}
-
-.pd-headlight {
-  position: absolute;
-  left: 452px;
-  top: 96px;
-  width: 26px;
-  height: 12px;
-  background: var(--glow);
-  box-shadow: 0 0 26px 8px rgba(156, 222, 241, 0.55);
-}
-
-.pd-taillight {
-  position: absolute;
-  left: 2px;
-  top: 96px;
-  width: 12px;
-  height: 10px;
-  background: #c25a2e;
-  box-shadow: 0 0 18px 4px rgba(194, 90, 46, 0.5);
 }
 
 /* ----------------------------------------------------------------- lyrics */
 .pd-lyrics {
   position: absolute;
   inset: 0;
-  -webkit-mask-image: linear-gradient(180deg, transparent 430px, #000 500px, #000 800px, transparent 860px);
-  mask-image: linear-gradient(180deg, transparent 430px, #000 500px, #000 800px, transparent 860px);
+  -webkit-mask-image: linear-gradient(180deg, transparent 480px, #000 545px, #000 810px, transparent 860px);
+  mask-image: linear-gradient(180deg, transparent 480px, #000 545px, #000 810px, transparent 860px);
 }
 
 .pd-scroll {
@@ -436,7 +279,7 @@
 
 .pd-line {
   position: absolute;
-  height: 49px;
+  height: 56px;
 }
 
 .pd-line.on {
@@ -445,8 +288,8 @@
 
 .pd-caret {
   position: absolute;
-  width: 14px;
-  height: 49px;
+  width: 16px;
+  height: 56px;
   background: var(--text);
   box-shadow: 0 0 16px rgba(236, 255, 255, 0.7);
 }
