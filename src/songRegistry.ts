@@ -1,0 +1,116 @@
+import { buildSongEngine, SongConfig, SongEngine } from './lyricEngine';
+import { DECEMBER_FPS, DECEMBER_FRAMES, decemberEngine } from './decemberSong';
+import { THE_NIGHTS_FPS, THE_NIGHTS_FRAMES, theNightsEngine } from './theNightsSong';
+
+export type SongChatMeta = {
+  readonly contactName: string;
+  readonly avatarLetter: string;
+  readonly incomingRows?: readonly number[];
+};
+
+export type CustomSongPayload = {
+  readonly id: string;
+  readonly rev?: number;
+  readonly title: string;
+  readonly artist: string;
+  readonly slug: string;
+  readonly config: SongConfig;
+  readonly plainLines: Readonly<Record<number, string>>;
+  readonly chatMeta: SongChatMeta;
+};
+
+export type SongEntry = {
+  readonly id: string;
+  readonly title: string;
+  readonly artist: string;
+  readonly slug: string;
+  readonly engine: SongEngine;
+  readonly fps: number;
+  readonly frames: number;
+  readonly plainLines: Readonly<Record<number, string>>;
+  readonly chatMeta: SongChatMeta;
+};
+
+export type SongId = 'december' | 'the-nights';
+
+export const SONGS: Readonly<Record<SongId, SongEntry>> = {
+  december: {
+    id: 'december',
+    title: 'december',
+    artist: 'neck deep',
+    slug: 'december',
+    engine: decemberEngine,
+    fps: DECEMBER_FPS,
+    frames: DECEMBER_FRAMES,
+    plainLines: {
+      2: 'Or will I die in the cold?',
+      3: 'Feeling blue and alone',
+      4: "I wonder if you'll ever hear this song on your stereo",
+      6: 'I hope you get your ballroom floor',
+      7: 'Your perfect house with rose red doors',
+      8: "I'm the last thing you'd remember",
+      9: "It's been a long, lonely December",
+    },
+    chatMeta: {
+      contactName: 'her',
+      avatarLetter: 'h',
+      incomingRows: [3, 6, 8],
+    },
+  },
+  'the-nights': {
+    id: 'the-nights',
+    title: 'the nights',
+    artist: 'avicii',
+    slug: 'the-nights',
+    engine: theNightsEngine,
+    fps: THE_NIGHTS_FPS,
+    frames: THE_NIGHTS_FRAMES,
+    plainLines: {
+      2: 'One day, my father, he told me',
+      3: "Son, don't let it slip away",
+      4: 'He took me in his arms, I heard him say',
+      6: 'When you get older',
+      7: 'Your wild heart will live for younger days',
+      8: "Think of me if ever you're afraid",
+    },
+    chatMeta: {
+      contactName: 'dad',
+      avatarLetter: 'd',
+      incomingRows: [3, 6, 7, 8],
+    },
+  },
+};
+
+export const SONG_IDS = Object.keys(SONGS) as SongId[];
+
+const CUSTOM_CACHE = new Map<string, SongEntry>();
+
+export function getSong(songId?: SongId): SongEntry {
+  return (songId && SONGS[songId]) || SONGS.december;
+}
+
+export function resolveSong(songId?: SongId, customSong?: CustomSongPayload): SongEntry {
+  if (!customSong) {
+    return getSong(songId);
+  }
+  const cacheKey = `${customSong.id}:${customSong.rev ?? 0}:${customSong.config.durationSec}`;
+  const hit = CUSTOM_CACHE.get(cacheKey);
+  if (hit) return hit;
+
+  const engine = buildSongEngine(customSong.config);
+  const fps = customSong.config.fps || 60;
+  const frames = Math.max(60, Math.round(customSong.config.durationSec * fps));
+  const entry: SongEntry = {
+    id: customSong.id,
+    title: customSong.title,
+    artist: customSong.artist,
+    slug: customSong.slug,
+    engine,
+    fps,
+    frames,
+    plainLines: customSong.plainLines,
+    chatMeta: customSong.chatMeta,
+  };
+  CUSTOM_CACHE.set(cacheKey, entry);
+  return entry;
+}

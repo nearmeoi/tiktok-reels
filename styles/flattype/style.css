@@ -1,0 +1,97 @@
+.ft-stage {
+  background: radial-gradient(ellipse 90% 55% at 50% 46%, #10141f 0%, #070910 58%, #04050a 100%);
+  font-family: 'JetBrainsMono', monospace;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+.ft-head {
+  position: absolute;
+  left: 62px;
+  right: 62px;
+  top: 96px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 22px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: #5c6480;
+}
+
+.ft-body {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  /* Fade lines out before they reach the header instead of colliding with it. */
+  -webkit-mask-image: linear-gradient(180deg, transparent 120px, #000 230px);
+  mask-image: linear-gradient(180deg, transparent 120px, #000 230px);
+}
+
+.ft-scroll {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+}
+
+.ft-line {
+  position: absolute;
+  font-size: 46px;
+  line-height: 56px;
+  letter-spacing: 0;
+  white-space: pre;
+  color: #dce2ff;
+}
+
+.ft-line .ch {
+  width: 27.6px;
+  text-shadow: none;
+}
+
+.ft-line.on .ch {
+  text-shadow: 0 0 18px color-mix(in srgb, currentColor 34%, transparent);
+}
+
+.ft-line.on {
+  filter: brightness(1.06);
+}
+
+.ft-caret {
+  position: absolute;
+  width: 4px;
+  height: 60px;
+  border-radius: 2px;
+  background: #ffffff;
+  box-shadow: 0 0 14px 1px rgba(255, 255, 255, 0.85), 0 0 34px 8px rgba(125, 207, 255, 0.45);
+}
+
+.ft-foot {
+  position: absolute;
+  left: 62px;
+  right: 62px;
+  bottom: 108px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ft-note {
+  font-size: 19px;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: #4d5570;
+}
+
+.ft-progress {
+  height: 2px;
+  width: 100%;
+  background: rgba(125, 207, 255, 0.12);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.ft-progress div {
+  height: 100%;
+  background: linear-gradient(90deg, #7dcfff, #f0c674);
+  box-shadow: 0 0 12px rgba(125, 207, 255, 0.55);
+}

@@ -1,0 +1,64 @@
+/* Style lab: "TUI" — no VS Code chrome at all, just a full-bleed terminal buffer.
+   Scoped under .v-tui so it cannot leak into other previews. */
+
+.v-tui .windowbar,
+.v-tui .sidebar,
+.v-tui .tabbar,
+.v-tui .crumbs,
+.v-tui .statusbar,
+.v-tui .lcd-grid,
+.v-tui .dust,
+.v-tui .ambient-glow {
+  display: none;
+}
+
+.v-tui .stage {
+  background: #04050a;
+}
+
+.v-tui .main-pane {
+  left: 0;
+  top: 0;
+  bottom: 0;
+}
+
+.v-tui .editor {
+  background: #04050a;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.v-tui .code-area {
+  /* Keep the 136px the removed tabbar+breadcrumbs used to occupy, so the active
+     row stays at the same screen height as every other style. */
+  margin-top: 136px;
+  height: calc(100% - 304px);
+}
+
+.v-tui .line-content {
+  filter: saturate(1.08);
+}
+
+.v-tui .active-bar {
+  background: linear-gradient(90deg, rgba(125, 207, 255, 0.10), rgba(125, 207, 255, 0.03) 70%, transparent);
+  border-top-color: rgba(155, 195, 255, 0.16);
+  border-bottom-color: rgba(155, 195, 255, 0.18);
+  box-shadow: none;
+}
+
+.v-tui .terminal {
+  height: 168px;
+  padding: 14px 28px;
+  background: #04050a;
+  border-top: 1px solid #1a1f2b;
+}
+
+.v-tui .terminal .hd,
+.v-tui .terminal .term-prog-wrap {
+  display: none;
+}
+
+.v-tui .vignette {
+  background: radial-gradient(ellipse 90% 74% at 50% 47%, transparent 54%, rgba(0, 0, 0, 0.26) 86%, rgba(0, 0, 0, 0.55) 100%);
+}

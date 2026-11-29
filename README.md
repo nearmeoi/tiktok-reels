@@ -37,6 +37,19 @@ npx remotion render
 npx remotion upgrade
 ```
 
+## Assets you must supply
+
+Two kinds of file are deliberately not in this repo:
+
+- **`public/SF-Pro-Display-*.otf`** — Apple's system font, Apple-licensed, local use only.
+  The iMessage style (`styles/imessage`) falls back to the system font without it.
+- **Song audio** (`public/december.mp3`, `public/the-nights.mp3`, ...) — third-party
+  copyrighted recordings. Put your own file at the same path.
+
+```console
+# both are gitignored; drop them in locally and nothing else is needed
+```
+
 ## Docs
 
 Get started with Remotion by reading the [fundamentals page](https://www.remotion.dev/docs/the-fundamentals).

@@ -1,0 +1,363 @@
+/* iMessage look, full-bleed (the video *is* the phone screen, no bezel).
+
+   STYLE SETTINGS — everything visual lives here:
+   fonts, palette, bubble width, thread anchor. */
+
+.im-stage {
+  --im-font-ui: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --im-font-body: var(--im-font-ui);
+  --im-page: #ffffff;
+  --im-chrome: #f7f7f7;
+  --im-hairline: #e2e2e7;
+  --im-blue: #0b84ff;
+  --im-grey: #d8d8dd;
+  --im-muted: #8e8e93;
+  --im-placeholder: #c7c7cc;
+
+  --im-bubble-max: 820px;
+  --im-bubble-size: 40px;
+  --im-bubble-line: 52px;
+  --im-bubble-pad-y: 18px;
+  --im-bubble-pad-x: 28px;
+  --im-gap: 14px;
+
+  background: var(--im-page);
+  font-family: var(--im-font-ui);
+  -webkit-font-smoothing: antialiased;
+  color: #000;
+  overflow: hidden;
+}
+
+/* Camera rig: the whole phone screen is one rigid screenshot that gets pushed in
+   and swayed, so the chrome enlarges and moves with the chat instead of sitting
+   still while the messages slide under it. */
+.im-stage {
+  perspective: 1600px;
+  perspective-origin: 50% 50%;
+}
+
+/* Screen-space fade removed: the camera now zooms until the active bubble spans
+   the frame, so an edge fade would wash the bubble's own rounded ends. */
+
+.im-rig {
+  position: absolute;
+  inset: 0;
+  /* Pivots around the screen centre, which is where the camera math aims. */
+  transform-origin: 540px 960px;
+  will-change: transform;
+}
+
+/* Chrome band behind the status bar + header, bled far past the screen edges so a
+   sideways camera pan never shows a seam where the phone screen ends. */
+.im-band {
+  position: absolute;
+  top: -600px;
+  left: -600px;
+  right: -600px;
+  height: 920px;
+  background: var(--im-chrome);
+}
+
+/* Same bleed for the input bar, so its hairline still reaches the frame edge when
+   the camera leans sideways. */
+.im-band-b {
+  position: absolute;
+  left: -600px;
+  right: -600px;
+  bottom: -600px;
+  height: 810px;
+  background: var(--im-page);
+  border-top: 1px solid var(--im-hairline);
+}
+
+/* ---- status bar ---- */
+
+.im-status {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 96px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 26px 42px 0;
+  background: var(--im-chrome);
+}
+
+.im-time {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+
+.im-icons {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* ---- contact header ---- */
+
+.im-header {
+  position: absolute;
+  top: 96px;
+  left: 0;
+  right: 0;
+  height: 224px;
+  background: var(--im-chrome);
+  border-bottom: 1px solid var(--im-hairline);
+}
+
+.im-nav {
+  position: absolute;
+  top: 2px;
+  left: 28px;
+  right: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.im-circle {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: var(--im-page);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.im-avatar {
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  margin-left: -46px;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 44px;
+  font-weight: 700;
+  color: var(--im-page);
+  background: linear-gradient(140deg, #4f9cf0, #9b6ae0);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+}
+
+.im-name {
+  position: absolute;
+  top: 92px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+
+.im-meta {
+  position: absolute;
+  top: 136px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 25px;
+  line-height: 32px;
+  color: var(--im-muted);
+}
+
+.im-lock {
+  display: inline-block;
+  vertical-align: -2px;
+  margin-right: 7px;
+}
+
+/* ---- thread ---- */
+
+.im-thread {
+  position: absolute;
+  top: 320px;
+  left: 0;
+  right: 0;
+  bottom: 210px;
+  overflow: hidden;
+  background: var(--im-page);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 54px, #000 calc(100% - 80px), transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 54px, #000 calc(100% - 80px), transparent 100%);
+}
+
+/* The side fade lives on .im-stage::after (screen space), not on the thread: the
+   camera slides the whole phone, so the mask has to be outside the moving rig. */
+
+.im-scroll {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  padding: 0 40px;
+}
+
+.im-date {
+  text-align: center;
+  font-size: 25px;
+  color: var(--im-muted);
+  padding: 22px 0 26px;
+}
+
+.im-row {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  margin-bottom: var(--im-gap);
+}
+
+.im-bubble {
+  position: relative;
+  width: max-content;
+  max-width: var(--im-bubble-max);
+  padding: var(--im-bubble-pad-y) var(--im-bubble-pad-x);
+  border-radius: 38px 38px 10px 38px;
+  background: var(--im-blue);
+  color: #ffffff;
+  font-family: var(--im-font-body);
+  font-size: var(--im-bubble-size);
+  line-height: var(--im-bubble-line);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  box-sizing: border-box;
+}
+
+.im-bubble.on {
+  box-shadow: 0 8px 26px rgba(11, 132, 255, 0.26);
+}
+
+/* Tail: a flame tucked into the bottom-right corner. The tall taper meets the
+   bubble's straight right edge above the 38px corner, and the rounded bottom-left
+   draws the inner curl against the white thread. */
+.im-bubble::after {
+  content: '';
+  position: absolute;
+  right: -6px;
+  bottom: 0;
+  width: 24px;
+  height: 42px;
+  background: var(--im-blue);
+  border-top-right-radius: 26px;
+  border-bottom-left-radius: 22px;
+  border-bottom-right-radius: 6px;
+}
+
+.im-caret {
+  display: inline-block;
+  width: 4px;
+  height: 34px;
+  margin: 0 1px;
+  vertical-align: -7px;
+  border-radius: 2px;
+  background: #ffffff;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.6);
+}
+
+/* Letters are inline-blocks so the wave can move them; the word wrapper keeps the
+   browser from breaking a word between two letters. */
+.im-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.im-ch {
+  display: inline-block;
+  will-change: transform;
+}
+
+/* ---- the other side of the conversation ---- */
+
+.im-row.in {
+  align-items: flex-start;
+}
+
+.im-bubble.in {
+  background: var(--im-grey);
+  color: #000;
+  border-radius: 38px 38px 38px 10px;
+}
+
+.im-bubble.in.on {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+}
+
+.im-bubble.in::after {
+  right: auto;
+  left: -6px;
+  background: var(--im-grey);
+  border-top-right-radius: 0;
+  border-top-left-radius: 26px;
+  border-bottom-right-radius: 22px;
+  border-bottom-left-radius: 6px;
+}
+
+.im-bubble.in .im-caret {
+  background: #000;
+  box-shadow: none;
+}
+
+.im-delivered {
+  position: absolute;
+  right: 8px;
+  top: calc(100% + 4px);
+  font-size: 25px;
+  color: var(--im-muted);
+  pointer-events: none;
+}
+
+/* ---- input bar ---- */
+
+.im-input {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 210px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 28px 22px;
+  background: var(--im-page);
+  border-top: 1px solid var(--im-hairline);
+  box-sizing: border-box;
+}
+
+.im-plus {
+  flex: 0 0 auto;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: #f2f2f7;
+  color: var(--im-muted);
+  font-size: 46px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.im-field {
+  flex: 1;
+  height: 88px;
+  border-radius: 44px;
+  border: 1px solid #d1d1d6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 26px 0 34px;
+}
+
+.im-placeholder {
+  font-size: 34px;
+  color: var(--im-placeholder);
+}

@@ -1,0 +1,14 @@
+/* Style lab: "halo" — the highlight band is replaced by a soft blurred glow that
+   travels with the active row. Same rhythm, none of the hard parallelogram edges. */
+
+.v-halo .active-bar {
+  height: 150px;
+  border: none;
+  background: radial-gradient(ellipse 42% 50% at 32% 50%, rgba(125, 207, 255, 0.20), rgba(125, 207, 255, 0.06) 55%, transparent 78%);
+  box-shadow: none;
+  filter: blur(16px);
+}
+
+.v-halo .line-content {
+  filter: saturate(1.04);
+}

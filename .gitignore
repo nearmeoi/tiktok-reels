@@ -5,3 +5,12 @@ dist
 
 # Ignore the output video from Git but not videos you import into src/.
 out
+
+# Apple SF Pro is Apple-licensed: keep it local, never publish it.
+public/SF-Pro-Display-*.otf
+
+# Song audio, downloaded reference clips and generated job files are
+# third-party copyrighted or throwaway. Bring your own audio instead.
+public/*.mp3
+public/jobs/
+reff/
