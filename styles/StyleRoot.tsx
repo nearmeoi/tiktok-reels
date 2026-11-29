@@ -4,7 +4,7 @@ import { StylePreview, StyleVariant } from './StylePreview';
 import { DECEMBER_FPS, DECEMBER_FRAMES } from '../src/decemberSong';
 import { CustomSongPayload, resolveSong, SongId } from '../src/songRegistry';
 
-const STYLES: readonly { id: string; variant: StyleVariant }[] = [
+const STYLES: readonly { id: string; variant: StyleVariant; songId?: SongId }[] = [
   { id: 'StyleBase', variant: 'base' },
   { id: 'StyleDiff', variant: 'diff' },
   { id: 'StyleTui', variant: 'tui' },
@@ -19,6 +19,7 @@ const STYLES: readonly { id: string; variant: StyleVariant }[] = [
   { id: 'StyleChat', variant: 'chat' },
   { id: 'StyleTerm', variant: 'term' },
   { id: 'StyleIMessage', variant: 'imessage' },
+  { id: 'StylePixelDrive', variant: 'pixeldrive', songId: 'mr-loverman' },
 ];
 
 export const StyleRoot: React.FC = () => (
@@ -34,7 +35,7 @@ export const StyleRoot: React.FC = () => (
         height={1920}
         defaultProps={{
           variant: s.variant,
-          songId: 'december' as SongId,
+          songId: (s.songId ?? 'december') as SongId,
           customSong: undefined as CustomSongPayload | undefined,
         }}
         calculateMetadata={({ props }) => {

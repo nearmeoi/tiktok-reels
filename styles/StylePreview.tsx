@@ -5,6 +5,7 @@ import { FlatTypeScene } from './flattype/FlatTypeScene';
 import { ChatScene } from './chat/ChatScene';
 import { TermScene } from './term/TermScene';
 import { IMessageScene } from './imessage/IMessageScene';
+import { PixelDriveScene } from './pixeldrive/PixelDriveScene';
 import './diff/style.css';
 import './tui/style.css';
 import './crt/style.css';
@@ -25,7 +26,7 @@ type CssVariant =
   | 'tuiline'
   | 'linecrt';
 
-export type StyleVariant = CssVariant | 'flattype' | 'chat' | 'term' | 'imessage';
+export type StyleVariant = CssVariant | 'flattype' | 'chat' | 'term' | 'imessage' | 'pixeldrive';
 
 const VARIANT_CLASS: Record<CssVariant, string> = {
   base: 'v-base',
@@ -57,6 +58,7 @@ export const StylePreview: React.FC<StylePreviewProps> = ({
   if (variant === 'chat') return <ChatScene songId={songId} customSong={customSong} />;
   if (variant === 'term') return <TermScene songId={songId} customSong={customSong} />;
   if (variant === 'imessage') return <IMessageScene songId={songId} customSong={customSong} />;
+  if (variant === 'pixeldrive') return <PixelDriveScene songId={songId} customSong={customSong} />;
 
   return (
     <div className={VARIANT_CLASS[variant]}>

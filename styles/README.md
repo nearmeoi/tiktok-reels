@@ -1,17 +1,17 @@
 # Style lab
 
 Multi-style + multi-song visual layer powered by `src/songRegistry.ts`.
-Works both via its dedicated preview entry point (`styles/index.ts`, all 14 styles listed separately) and via the unified `LyricStudio` composition in `src/Root.tsx` (`{ variant, songId }`).
+Works both via its dedicated preview entry point (`styles/index.ts`, all 15 styles listed separately) and via the unified `LyricStudio` composition in `src/Root.tsx` (`{ variant, songId }`).
 
 Two kinds of variant live here:
 
 - **CSS variants** — wrap the real `CenteredLyricScene` in `<div class="v-<name>">` and override scoped CSS. The 3D editor, camera, and engine stay exactly as shipped.
-- **Scene variants** — new components that do not use the editor at all (`flattype`, `chat`, `term`, `imessage`). They pull song data dynamically via `getSong(songId)` from `src/songRegistry.ts` (`engine.rows`, `activeRowAt`, `getSmoothCaretState`, `plainLines`, `chatMeta`, plus the 480Hz scroll integration in `shared/lyricLayout.ts`).
+- **Scene variants** — new components that do not use the editor at all (`flattype`, `chat`, `term`, `imessage`, `pixeldrive`). They pull song data dynamically via `getSong(songId)` from `src/songRegistry.ts` (`engine.rows`, `activeRowAt`, `getSmoothCaretState`, `plainLines`, `chatMeta`, plus the 480Hz scroll integration in `shared/lyricLayout.ts`).
 
 ## Preview & Multi-Song Rendering
 
 ```powershell
-# Studio with all 14 styles listed as compositions (switch songId in props)
+# Studio with all 15 styles listed as compositions (switch songId in props)
 npx remotion studio styles/index.ts
 
 # Or main Studio with unified LyricStudio ({ variant, songId })
@@ -48,8 +48,9 @@ Each folder has `preview/f330.png`, `preview/f780.png`, `preview/f1194.png`, `pr
 | `StyleChat` | `chat/` | Each sung line is a sent message bubble, right-aligned, typed in. Header is a chat contact, footer an input bar. |
 | `StyleTerm` | `term/` | The song is `cat december.txt` output: prompt + rule at the top, monospace lyrics, status bar at the bottom. |
 | `StyleIMessage` | `imessage/` | Full-bleed iOS Messages screen: status bar, contact header ("her"), and a two-sided thread — blue outgoing bubbles on the right, grey incoming replies on the left, each with a tail. The thread grows from the bottom, "Delivered" under your own active line, iMessage input bar. Light theme, SF Pro everywhere, plain lyric text (no code syntax). |
+| `StylePixelDrive` | `pixeldrive/` | Pixel-art night drive, framed like `reff/videoframe_609.png`: fixed camera, the car holds its lane while skyline, pines, lamps, a bench, and the road dashes slide past at four speeds. One driver (not the reference's two passengers). Lyrics type in the sky as 5×7 bitmap glyphs. Defaults to the `mr-loverman` song. |
 
-All three share `shared/lyricLayout.ts` (word-safe wrapping + the same critically-damped 480Hz scroll), `shared/useMonoFont.ts`, and `shared/SongAudio.tsx`.
+All scene variants share `shared/lyricLayout.ts` (word-safe wrapping + the same critically-damped 480Hz scroll), `shared/useMonoFont.ts`, and `shared/SongAudio.tsx`. `pixeldrive` loads no font at all: `pixelFont.tsx` draws its glyphs as box-shadow pixels, so every letter animates independently without a text layout pass.
 
 ## Fonts
 
@@ -59,6 +60,8 @@ All three share `shared/lyricLayout.ts` (word-safe wrapping + the same criticall
 | `SF Pro Display` | `public/SF-Pro-Display-{Regular,Medium,Semibold,Bold}.otf` | `shared/useAppleFont.ts` | all of `imessage` (chrome and bubbles) |
 
 SF Pro is Apple-licensed and not redistributable — it lives in `public/` for local renders only, so do not publish those `.otf` files with the repo.
+
+`pixeldrive` needs no font: its type is a 5×7 bitmap in `pixeldrive/pixelFont.tsx`, drawn as `box-shadow` pixels. That keeps the pixel look exact (a vector font scaled up would still anti-alias) and lets each letter fade/rise on its own clock.
 
 `imessage` keeps every visual knob in one place: the `STYLE SETTINGS` block at the top of `styles/imessage/style.css` (`--im-font-ui`, `--im-font-body`, `--im-blue`, `--im-bubble-max`, sizes, gaps). Change the font there and the whole screen follows.
 
@@ -101,9 +104,17 @@ SF Pro is Apple-licensed and not redistributable — it lives in `public/` for l
 27. **Letters bob once as they land.** Each `.im-ch` gets `translateY(sin(age*16) * e^(-age*6.5) * 8px)` where `age` is that letter's own time since `tAppear`, so the wave travels along the word by itself and a settled line is perfectly aligned within ~0.3s. Letters are inline-blocks grouped inside `.im-word` so the browser never breaks a word between two letters.
 28. **No clamps, no side fade.** The phone page is white on white and the chrome bands bleed 600px past the screen, so a free pan/zoom can never expose a seam; that lets the active word sit dead centre even at 1.7x instead of drifting to keep the screen edge covered. The old screen-space side fade is gone because it would wash the rounded ends of the bubble that now fills the frame. Motion blur is horizontal-dominant (the pan is the fast motion), capped at 5px with a 0.6px deadzone so the spring's residual creep stays sharp.
 
+**Pass 4 (pixel drive)**
+
+29. **Pixel type without a font file.** `pixeldrive/pixelFont.tsx` stores each glyph as a 5×7 `#`/`.` bitmap and draws it as a `box-shadow` list (~15 shadows per letter, cached per glyph+colour). A vector font scaled up still anti-aliases at 1080p; bitmap shadows stay hard-edged. It also removes the font-load/measure race `imessage` has to manage, and gives every letter its own element for the landing wave and the caret.
+30. **A fixed camera only reads as "driving" if the layers move at different speeds.** Skyline 34px/s, lamps/bench 220px/s, road dashes 420/760/1200px/s, plus a ±5% speed drift and a 1.5px car bob. Without the near layer the shot looks like a still with a slow backdrop.
+31. **The `//` header row is not sung.** `buildLayout` lays out every engine row, including `def.pre`, whose chars have `tAppear = -1` and therefore render at full opacity. `pixeldrive` filters `pre` rows out of the lyric column, otherwise the track credit would sit in the sky above the first line.
+32. **One ground line, shared by CSS.** `--treeline` (pines stand here) and `--roadline` (wheels touch here) are variables on `.pd-stage`, and the car, lamps, bench, grass, and shoulder are all positioned from them. The car's roof clears the treeline base by 20px, matching the reference's silhouette.
+33. **The 30s cut needs its own word map.** `mr-loverman.mp3` is 0:45–1:15 of the cover; word onsets come from `scripts/word_timings.py` (faster-whisper `medium.en`), with segment ends capped at ~0.12s/letter so a held note does not stretch a three-letter word across two seconds. `sync_audit.py` reports `RESULT: PASS` (29 words, 0.00s delta).
+
 ## Multi-Song Architecture & Fixes
 
-- **Single song registry (`src/songRegistry.ts`)**: Adding a new song once (`engine`, `fps`, `frames`, `title`, `artist`, `slug`, `plainLines`, `chatMeta`) automatically enables it across all 14 styles (`StyleRoot.tsx`) and `LyricStudio` (`src/Root.tsx`), with `calculateMetadata` updating `durationInFrames` and `fps` automatically.
+- **Single song registry (`src/songRegistry.ts`)**: Adding a new song once (`engine`, `fps`, `frames`, `title`, `artist`, `slug`, `plainLines`, `chatMeta`) automatically enables it across all 15 styles (`StyleRoot.tsx`) and `LyricStudio` (`src/Root.tsx`), with `calculateMetadata` updating `durationInFrames` and `fps` automatically.
 - **Proportional font measurement race fixed**: `useAppleFont()` now returns `loaded: boolean`, and `IMessageScene` waits until `SF Pro Display` finishes loading before measuring bubble `offsetTop`/`offsetHeight` and releasing `delayRender`.
 - **Zero-shift `"Delivered"` label**: `.im-delivered` is absolutely positioned below `.im-row` so toggling it on the active outgoing bubble never shifts row `offsetTop` measurements between frames.
 - **Caret alignment in `ChatScene`**: Trims leading 4-space code indentation cleanly (subtracting indent from `caretIdx`) and fixes the double `PAD_Y` vertical offset on `.chat-caret`.

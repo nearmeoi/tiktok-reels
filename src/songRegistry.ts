@@ -1,6 +1,7 @@
 import { buildSongEngine, SongConfig, SongEngine } from './lyricEngine';
 import { DECEMBER_FPS, DECEMBER_FRAMES, decemberEngine } from './decemberSong';
 import { THE_NIGHTS_FPS, THE_NIGHTS_FRAMES, theNightsEngine } from './theNightsSong';
+import { MRLOVERMAN_FPS, MRLOVERMAN_FRAMES, mrlovermanEngine } from './mrlovermanSong';
 
 export type SongChatMeta = {
   readonly contactName: string;
@@ -31,7 +32,7 @@ export type SongEntry = {
   readonly chatMeta: SongChatMeta;
 };
 
-export type SongId = 'december' | 'the-nights';
+export type SongId = 'december' | 'the-nights' | 'mr-loverman';
 
 export const SONGS: Readonly<Record<SongId, SongEntry>> = {
   december: {
@@ -77,6 +78,28 @@ export const SONGS: Readonly<Record<SongId, SongEntry>> = {
       contactName: 'dad',
       avatarLetter: 'd',
       incomingRows: [3, 6, 7, 8],
+    },
+  },
+  'mr-loverman': {
+    id: 'mr-loverman',
+    title: 'mr. loverman',
+    artist: 'ricky montgomery',
+    slug: 'mr-loverman',
+    engine: mrlovermanEngine,
+    fps: MRLOVERMAN_FPS,
+    frames: MRLOVERMAN_FRAMES,
+    plainLines: {
+      2: "I'm Mr. Loverman,",
+      3: 'And I miss my lover, man',
+      4: "I'm Mr. Loverman,",
+      5: 'Oh, and I miss my lover',
+      6: "I'm headed straight for the floor.",
+      7: 'The alcohol served its tour.',
+    },
+    chatMeta: {
+      contactName: 'her',
+      avatarLetter: 'h',
+      incomingRows: [3, 5, 7],
     },
   },
 };
