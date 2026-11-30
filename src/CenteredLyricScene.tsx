@@ -10,6 +10,7 @@ import {
 } from 'remotion';
 import './ideStyles.css';
 import { CHAR_W, LN_W, SCOPE_TOTAL_W, SIDEBAR_W, TOKEN_GLOW } from './lyricsData';
+import type { SongEngine } from './lyricEngine';
 import { CustomSongPayload, resolveSong, SongId } from './songRegistry';
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
@@ -42,14 +43,17 @@ export type CenteredLyricProps = {
   readonly fadeOutAudio: boolean;
   readonly songId?: SongId;
   readonly customSong?: CustomSongPayload;
+  // A variant can hand over an engine it has already reshaped (see styles/base).
+  readonly engine?: SongEngine;
 };
 
 export const CenteredLyricScene: React.FC<CenteredLyricProps> = ({
   fadeOutAudio,
   songId = 'december',
   customSong,
+  engine: given,
 }) => {
-  const engine = resolveSong(songId, customSong).engine;
+  const engine = given ?? resolveSong(songId, customSong).engine;
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
   const t = frame / fps;
