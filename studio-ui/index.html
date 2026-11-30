@@ -137,6 +137,7 @@
     </div>
     <div class="row" style="width:100%;max-width:640px">
       <button id="btnLive" title="Scrub real-time di Remotion Studio (komposisi yang sama dengan export)">Preview live</button>
+      <button id="btnSlice" title="Render 4 detik dari posisi audio sekarang">Cek 4 detik</button>
       <button id="btnDraft" class="primary">Render preview (540p)</button>
       <button id="btnFast">Export cepat (1080p)</button>
       <button id="btnHd">Export HD (1080p)</button>
@@ -249,7 +250,8 @@ function applyProject(data) {
   const a = $('trimAudio');
   if (a.getAttribute('src') !== p.trimAudioUrl) a.src = p.trimAudioUrl;
   $('listenTime').textContent = '0:00.0';
-  drawWave(p.trimPeaks.length ? p.trimPeaks : p.peaks);
+  state.sel = p.totalSec > 0 ? { a: p.startSec / p.totalSec, b: p.endSec / p.totalSec } : null;
+  drawWave(p.peaks, state.sel);
   renderLines();
   renderExports();
   const last = p.exports[0];
@@ -264,8 +266,8 @@ async function refreshProject() {
   applyProject(data);
 }
 
-/* ---------- waveform ---------- */
-function drawWave(peaks) {
+/* ---------- waveform (raw peaks, trim range shaded) ---------- */
+function drawWave(peaks, sel) {
   const c = $('wave');
   const ctx = c.getContext('2d');
   ctx.clearRect(0, 0, c.width, c.height);
@@ -274,17 +276,79 @@ function drawWave(peaks) {
   if (!peaks || !peaks.length) return;
   const mid = c.height / 2;
   const step = c.width / peaks.length;
-  ctx.fillStyle = '#2b6a8c';
   for (let i = 0; i < peaks.length; i++) {
-    const h = Math.max(1, Math.min(1, Math.abs(peaks[i])) * mid * 1.9);
+    const f = (i + 0.5) / peaks.length;
+    const inSel = !sel || (f >= sel.a && f <= sel.b);
+    const h = Math.max(1, Math.min(1, Math.abs(peaks[i])) * mid * 1.85);
+    ctx.fillStyle = inSel ? '#2b6a8c' : '#1b2130';
     ctx.fillRect(Math.floor(i * step), mid - h, Math.max(1, step - 1), h * 2);
   }
+  if (sel) {
+    ctx.fillStyle = '#7dcfff';
+    ctx.fillRect(Math.round(sel.a * c.width), 0, 2, c.height);
+    ctx.fillRect(Math.round(sel.b * c.width) - 1, 0, 2, c.height);
+  }
+}
+
+function paintSel(a, b) {
+  state.sel = { a, b };
+  drawWave(state.project ? state.project.peaks : null, state.sel);
+}
+
+// Drag on the waveform picks the trim range; a plain click seeks inside the clip.
+let dragAnchor = null;
+const waveFrac = (e) => {
+  const r = $('wave').getBoundingClientRect();
+  return Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+};
+$('wave').addEventListener('pointerdown', (e) => {
+  dragAnchor = waveFrac(e);
+  try { $('wave').setPointerCapture(e.pointerId); } catch {}
+});
+$('wave').addEventListener('pointermove', (e) => {
+  if (dragAnchor === null) return;
+  const f = waveFrac(e);
+  paintSel(Math.min(dragAnchor, f), Math.max(dragAnchor, f));
+});
+$('wave').addEventListener('pointerup', (e) => {
+  if (dragAnchor === null) return;
+  const f = waveFrac(e);
+  const a = Math.min(dragAnchor, f);
+  const b = Math.max(dragAnchor, f);
+  dragAnchor = null;
+  const total = state.project ? state.project.totalSec : 0;
+  if (state.sel && b - a < 0.006) {
+    const span = state.sel.b - state.sel.a;
+    trimAudio.currentTime = Math.max(0, ((a - state.sel.a) / (span || 1)) * (trimAudio.duration || 0));
+    paintSel(state.sel.a, state.sel.b);
+    return;
+  }
+  if (!total) return;
+  $('trimStart').value = (a * total).toFixed(2);
+  $('trimEnd').value = (b * total).toFixed(2);
+  paintSel(a, b);
+  setStatus(`potongan ${((b - a) * total).toFixed(1)} detik dari ${total.toFixed(0)} detik`);
+});
+for (const k of ['trimStart', 'trimEnd']) {
+  $(k).addEventListener('change', () => {
+    const total = state.project ? state.project.totalSec : 0;
+    if (!total) return;
+    const a = Math.min(Number($('trimStart').value), Number($('trimEnd').value)) / total;
+    const b = Math.max(Number($('trimStart').value), Number($('trimEnd').value)) / total;
+    paintSel(Math.max(0, a), Math.min(1, b));
+  });
 }
 
 /* ---------- listen (trimmed audio) ---------- */
 const trimAudio = $('trimAudio');
 trimAudio.addEventListener('timeupdate', () => {
   $('listenTime').textContent = mmss(trimAudio.currentTime);
+  if (trimAudio.paused || !state.project) return;
+  const t = trimAudio.currentTime;
+  const idx = state.project.lines.findIndex(
+    (l, i, arr) => l.startSec != null && t >= l.startSec && (arr[i + 1]?.startSec == null || t < arr[i + 1].startSec),
+  );
+  if (idx >= 0 && idx !== state.active) selectLine(idx);
 });
 trimAudio.addEventListener('pause', () => ($('btnListen').textContent = '▶ Dengar klip'));
 trimAudio.addEventListener('played', () => ($('btnListen').textContent = '❚❚ Jeda'));
@@ -305,7 +369,8 @@ function renderLines() {
   if (!state.project) return;
   state.project.lines.forEach((l, i) => {
     const div = document.createElement('div');
-    div.className = 'ln';
+    div.className = 'ln' + (state.active === i ? ' on' : '');
+    div.dataset.i = String(i);
     div.innerHTML = `
       <input type="text" value="${esc(l.text)}" data-i="${i}" data-k="text" />
       <input class="num" type="number" step="0.01" value="${l.startSec ?? ''}" placeholder="start" data-i="${i}" data-k="startSec" />
@@ -318,6 +383,49 @@ function renderLines() {
     box.appendChild(div);
   });
 }
+
+function selectLine(i) {
+  if (!state.project) return;
+  const n = state.project.lines.length;
+  if (!n) return;
+  state.active = Math.max(0, Math.min(n - 1, i));
+  [...$('lines').children].forEach((el, k) => el.classList.toggle('on', k === state.active));
+  const el = $('lines').children[state.active];
+  if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
+}
+
+// [ sets the selected line's start, ] its end, at the playhead of the trimmed clip.
+function stampAt(kind) {
+  if (!state.project || state.active == null) return setStatus('pilih baris dulu', 'err');
+  const line = state.project.lines[state.active];
+  if (!line) return;
+  const t = Math.round(trimAudio.currentTime * 1000) / 1000;
+  if (kind === 'start') {
+    line.startSec = t;
+    if (line.endSec != null && line.endSec <= t) line.endSec = null;
+  } else {
+    if (line.startSec == null) line.startSec = Math.max(0, t - 1);
+    line.endSec = Math.max(line.startSec + 0.2, t);
+  }
+  renderLines();
+  saveLines();
+  setStatus(`baris ${state.active + 1}, ${kind === 'start' ? 'mulai' : 'selesai'} ${t.toFixed(2)}s`);
+}
+
+document.addEventListener('keydown', (e) => {
+  if (state.tap) return;
+  if (e.target.matches('input,textarea,select')) return;
+  if (e.key === '[') { e.preventDefault(); stampAt('start'); }
+  else if (e.key === ']') { e.preventDefault(); stampAt('end'); }
+  else if (e.key === 'ArrowDown') { e.preventDefault(); selectLine((state.active ?? -1) + 1); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); selectLine((state.active ?? 1) - 1); }
+});
+
+$('lines').addEventListener('mousedown', (e) => {
+  if (e.target.matches('input,button')) return;
+  const row = e.target.closest('.ln');
+  if (row) selectLine(Number(row.dataset.i));
+});
 
 function collectLines() {
   // Reads the DOM back into the project so edits survive re-render of the list.
@@ -373,18 +481,19 @@ async function saveLines() {
 
 /* ---------- render ---------- */
 let renderTimer = null;
-async function render(preset) {
+async function render(preset, range) {
   if (!state.project) return setStatus('pilih project dulu', 'err');
-  const buttons = ['btnDraft', 'btnHd', 'btnFast'];
+  const buttons = ['btnDraft', 'btnHd', 'btnFast', 'btnSlice'];
   buttons.forEach((id) => ($(id).disabled = true));
+  const label = range ? 'cek potongan' : preset;
   const t0 = Date.now();
-  setStatus(`render ${preset}… 0:00`, 'busy');
+  setStatus(`render ${label}… 0:00`, 'busy');
   renderTimer = setInterval(() => {
     const s = Math.floor((Date.now() - t0) / 1000);
-    setStatus(`render ${preset}… ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`, 'busy');
+    setStatus(`render ${label}… ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`, 'busy');
   }, 1000);
   try {
-    const rec = await post(`/api/projects/${state.project.id}/render`, { preset });
+    const rec = await post(`/api/projects/${state.project.id}/render`, { preset, ...(range || {}) });
     setVideo(rec.url);
     await refreshProject();
     setStatus(`selesai ${rec.width}×${rec.height} dalam ${mmss((Date.now() - t0) / 1000)}`, '');
@@ -599,6 +708,13 @@ function renderExports() {
 $('btnDraft').onclick = () => render('draft');
 $('btnHd').onclick = () => render('hd');
 $('btnFast').onclick = () => render('fast');
+
+$('btnSlice').onclick = () => {
+  if (!state.project) return setStatus('pilih project dulu', 'err');
+  const from = Math.max(0, (trimAudio.currentTime || 0) - 0.5);
+  const to = Math.min(state.project.durationSec, from + 4);
+  render('draft', { fromSec: from, toSec: to });
+};
 
 $('btnLive').onclick = async () => {
   if (!state.project) return setStatus('pilih project dulu', 'err');
