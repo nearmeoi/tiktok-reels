@@ -2,7 +2,7 @@
   position: relative;
   background:
     radial-gradient(ellipse 90% 60% at 50% 42%, #121828 0%, #070a12 60%, #030407 100%);
-  font-family: 'Roboto', system-ui, sans-serif;
+  font-family: 'Roboto Mono', ui-monospace, monospace;
   -webkit-font-smoothing: antialiased;
   /* Depth for the rig's rotateX/Y; without it the tilt reads as a skew. */
   perspective: 1800px;
@@ -133,6 +133,9 @@
 .cb-pron { color: #ff8aa8; }
 .cb-fn { color: #7dcfff; }
 .cb-kw { color: #c792ea; }
+.cb-str { color: #9ece6a; }
+/* The inserted braces and dots stay quiet so the words carry the line. */
+.cb-p { color: #6b7394; }
 .cb-cmt { color: #565f89; font-style: italic; }
 
 .cb-caret {

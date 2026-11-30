@@ -4,7 +4,8 @@ import { CustomSongPayload, resolveSong, SongId } from '../../src/songRegistry';
 import { PERSPECTIVE } from '../../src/lyricsData';
 import { blinkOpacity, buildLayout, buildScrollTrack, charOpacity } from '../shared/lyricLayout';
 import { SongAudio } from '../shared/SongAudio';
-import { useRoboto } from './useRoboto';
+import { useRobotoMono } from './useRobotoMono';
+import { codeRows, typedCount } from './codeLyrics';
 import './style.css';
 
 const MAX_CHARS = 34;
@@ -19,6 +20,7 @@ const CARD_CY = HEAD_H + ANCHOR + LINE_H / 2;
 // Wide enough that the line numbers stay in shot at the tightest zoom.
 const GUTTER = 120;
 const FONT_PX = 36;
+const ADV = FONT_PX * 0.6;
 // The perspective origin, and the point the rig rotates around.
 const HALF_W = 540;
 // Keep this much card outside the frame edge, so the gutter clears the border.
@@ -35,6 +37,9 @@ const CLS: Record<string, string> = {
   pron: 'cb-pron',
   fn: 'cb-fn',
   kw: 'cb-kw',
+  str: 'cb-str',
+  p: 'cb-p',
+  br: 'cb-p',
 };
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
@@ -46,7 +51,7 @@ export const BaseScene: React.FC<{
   readonly songId?: SongId;
   readonly customSong?: CustomSongPayload;
 }> = ({ songId, customSong }) => {
-  const fontLoaded = useRoboto();
+  const fontLoaded = useRobotoMono();
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const song = resolveSong(songId, customSong);
@@ -54,8 +59,10 @@ export const BaseScene: React.FC<{
   const { config } = engine;
   const t = frame / fps;
 
+  const rows = useMemo(() => codeRows(engine.rows), [engine]);
+
   const { layout, scrollTrack, offsets } = useMemo(() => {
-    const l = buildLayout(engine.rows, MAX_CHARS, LINE_H, GAP, true);
+    const l = buildLayout(rows, MAX_CHARS, LINE_H, GAP, true);
     const s = buildScrollTrack(l.rowTop, engine.activeRowAt, ANCHOR, config.fps, config.durationSec);
     const seen: Record<number, number> = {};
     const o = l.lines.map((line) => {
@@ -64,16 +71,16 @@ export const BaseScene: React.FC<{
       return start;
     });
     return { layout: l, scrollTrack: s, offsets: o };
-  }, [engine, config.fps, config.durationSec]);
+  }, [rows, engine, config.fps, config.durationSec]);
 
-  // Prefix widths in Roboto, so the camera aims at the caret itself instead of
-  // guessing a mono grid. Frames only render once the font has loaded.
+  // Prefix widths in Roboto Mono, so the camera aims at the caret itself instead of
+  // guessing a grid. Frames only render once the font has loaded.
   const widths = useMemo(() => {
     if (!fontLoaded || typeof document === 'undefined') return null;
     const ctx = document.createElement('canvas').getContext('2d');
     if (!ctx) return null;
-    ctx.font = `400 ${FONT_PX}px Roboto`;
-    return engine.rows.map((row) => {
+    ctx.font = `400 ${FONT_PX}px 'Roboto Mono'`;
+    return rows.map((row) => {
       const out: number[] = [0];
       let s = '';
       for (const c of row.chars) {
@@ -82,22 +89,16 @@ export const BaseScene: React.FC<{
       }
       return out;
     });
-  }, [engine, fontLoaded]);
+  }, [rows, fontLoaded]);
 
   const zoomAt = (f: number) => engine.getCameraAtFrame(f).scale * ZOOM_MUL;
 
   // Caret x in card pixels. A wrapped row restarts its x on the next display line,
-  // so the prefix is measured from that line's first character. The column is
-  // fractional while typing, hence the interpolation.
+  // so the prefix is measured from that line's first character.
   const caretXAt = (rowIdx: number, col: number): number => {
     const w = widths?.[rowIdx];
-    // Before the font is measured, a plain advance keeps the caret framed instead
-    // of pinning the camera at its left stop.
-    if (!w) return GUTTER + col * 17.9;
+    if (!w) return GUTTER + col * ADV;
     const c = clamp(col, 0, w.length - 1);
-    const i0 = Math.floor(c);
-    const i1 = Math.min(i0 + 1, w.length - 1);
-    const px = w[i0] + (w[i1] - w[i0]) * (c - i0);
     let lineOff = 0;
     for (let i = 0; i < layout.lines.length; i++) {
       const ln = layout.lines[i];
@@ -107,7 +108,7 @@ export const BaseScene: React.FC<{
         break;
       }
     }
-    return GUTTER + (px - w[Math.min(lineOff, w.length - 1)]);
+    return GUTTER + (w[c] - w[Math.min(lineOff, w.length - 1)]);
   };
 
   // The pan is sprung (same critically-damped 480Hz integration as the engine), so
@@ -118,13 +119,12 @@ export const BaseScene: React.FC<{
     const total = Math.ceil(config.durationSec * config.fps) + 2;
     const sub = 8;
     const dt = 1 / (config.fps * sub);
-    // Fast enough that a row change (caret jumping back to column 0) settles in a
-    // quarter second; slower springs park the caret off frame for too long.
-    const omega = 11;
+    // Fast enough that a wrap or row change (caret jumping back to the line start)
+    // settles in under half a second; slower springs park the caret off frame.
+    const omega = 14;
     const targetAt = (sec: number, f: number) => {
       const idx = engine.activeRowAt(sec);
-      const caret = engine.getSmoothCaretState(sec, idx);
-      const x = caretXAt(idx, caret.col);
+      const x = caretXAt(idx, typedCount(rows[idx], sec));
       const edge = HALF_W / zoomAt(f) + EDGE;
       return clamp(GUTTER + (x - GUTTER) * PAN_FOLLOW + PAN_LEAD, edge, CARD_W - edge);
     };
@@ -142,12 +142,16 @@ export const BaseScene: React.FC<{
     }
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [widths, layout, engine, config.fps, config.durationSec]);
+  }, [widths, layout, rows, engine, config.fps, config.durationSec]);
 
   const actIdx = engine.activeRowAt(t);
-  const caret = engine.getSmoothCaretState(t, actIdx);
+  const caretIdx = typedCount(rows[actIdx], t);
+  const act = engine.getSmoothCaretState(t, actIdx);
   const scroll = scrollTrack[Math.min(scrollTrack.length - 1, Math.max(0, Math.round(frame)))] ?? 0;
 
+  // The caret's display line: a soft-wrapped row puts its tail on a lower line, so
+  // the offset comes from that line's start (out-of-range on the others, so the
+  // caret only draws once).
   const cam = engine.getCameraAtFrame(frame);
   const zoom = cam.scale * ZOOM_MUL;
   const camZ = PERSPECTIVE * (1 - 1 / zoom);
@@ -186,11 +190,11 @@ export const BaseScene: React.FC<{
               <div className="cb-scroll" style={{ transform: `translate3d(0, ${(-scroll).toFixed(2)}px, 0)` }}>
                 {layout.lines.map((line, i) => {
                   const isAct = line.rowIdx === actIdx;
-                  const caretAt = isAct ? caret.col - offsets[i] : -1;
+                  const caretAt = isAct ? caretIdx - offsets[i] : -1;
                   return (
                     <div key={i} className={`cb-line${isAct ? ' on' : ''}`} style={{ top: line.top }}>
                       <span className="cb-ln">
-                        {offsets[i] === 0 ? engine.rows[line.rowIdx].def.ln : ''}
+                        {offsets[i] === 0 ? rows[line.rowIdx].def.ln : ''}
                       </span>
                       <span className="cb-code">
                         {line.chars.map((c, k) => (
@@ -198,7 +202,7 @@ export const BaseScene: React.FC<{
                             {k === caretAt ? (
                               <span
                                 className="cb-caret"
-                                style={{ opacity: blinkOpacity(t, caret.isTyping) }}
+                                style={{ opacity: blinkOpacity(t, act.isTyping) }}
                               />
                             ) : null}
                             <span className={CLS[c.cls] ?? ''} style={{ opacity: charOpacity(t, c.tAppear) }}>
@@ -209,7 +213,7 @@ export const BaseScene: React.FC<{
                         {caretAt === line.chars.length ? (
                           <span
                             className="cb-caret"
-                            style={{ opacity: blinkOpacity(t, caret.isTyping) }}
+                            style={{ opacity: blinkOpacity(t, act.isTyping) }}
                           />
                         ) : null}
                       </span>

@@ -3,7 +3,7 @@
 Multi-style + multi-song visual layer powered by `src/songRegistry.ts`.
 Three styles live here, and they work both through the dedicated preview entry point (`styles/index.ts`) and through the unified `LyricStudio` composition in `src/Root.tsx` (`{ variant, songId }`).
 
-- **`base`** - the code-block variant: one `BaseScene` that draws a single rounded editor card (window dots, file name, line numbers, syntax colours, caret) and types the lyrics inside it, set in Roboto. It reuses the song engine and shared layout, and shoots the card as a close-up on the engine's sprung camera, framed on the caret as the line types.
+- **`base`** - the code-block variant: one `BaseScene` that draws a single rounded editor card (window dots, file name, line numbers, syntax colours, caret) and types the lyrics inside it, set in Roboto. It reuses the song engine and shared layout, and shoots the card as a close-up on the engine's sprung camera, framed on the caret as the line types. Plain lyric rows are dressed as code first (`I.Got.Toxins.In, my.Bloodstream(doubt),`), in Roboto Mono.
 - **`imessage`**, **`pixeldrive`** — scene variants: components that do not use the editor at all. They pull song data via `src/songRegistry.ts` (`engine.rows`, `activeRowAt`, `getSmoothCaretState`, `plainLines`, `chatMeta`, plus the 480Hz scroll in `shared/lyricLayout.ts`).
 
 ## Preview & rendering
@@ -25,7 +25,7 @@ npx remotion render LyricStudio out/the-nights-base.mp4 --codec=h264 --crf=16 --
 
 | Composition | Folder | Idea |
 |---|---|---|
-| `StyleBase` | `base/` | One code block, shot as a close-up: `BaseScene` renders a rounded editor card (traffic-light dots, `song.lyric` file name, line numbers, token colours, blinking caret) and types the lyrics into it in Roboto. |
+| `StyleBase` | `base/` | One code block, shot as a close-up: `BaseScene` renders a rounded editor card (traffic-light dots, `song.lyric` file name, line numbers, token colours, blinking caret) and types the lyrics into it in Roboto Mono, with the words dressed in code punctuation. |
 | `StyleIMessage` | `imessage/` | Full-bleed iOS Messages screen: status bar, contact header ("her"), and a two-sided thread — blue outgoing bubbles on the right, grey incoming replies on the left, each with a tail. The thread grows from the bottom, "Delivered" under your own active line, iMessage input bar. Light theme, SF Pro everywhere, plain lyric text (no code syntax). |
 | `StylePixelDrive` | `pixeldrive/` | Pixel-art night drive, framed like `reff/videoframe_609.png`: fixed camera, a Honda Beat scooter with its rider holds its lane while skyline, pines, lamps, a bench, and the road dashes slide past at four speeds. The scooter is a traced sprite (`scooterSprite.tsx`), not CSS boxes. Lyrics type in the sky as 5×7 bitmap glyphs. Defaults to the `mr-loverman` song. |
 
@@ -35,7 +35,7 @@ All three share `shared/lyricLayout.ts` (word-safe wrapping + the same criticall
 
 | Family | Files | Loaded by | Used for |
 |---|---|---|---|
-| `Roboto` | `public/Roboto-Latin.woff2` | `base/useRoboto.ts` | all of `base` (variable 400-700, latin subset, Apache-2.0) |
+| `Roboto Mono` | `public/RobotoMono-Latin.woff2` | `base/useRobotoMono.ts` | all of `base` (variable 400-700, latin subset, Apache-2.0) |
 | `JetBrainsMono` | `public/JetBrainsMono-{Regular,Bold}.ttf` | `shared/useMonoFont.ts` | editor chrome in the legacy `src/` scenes |
 | `SF Pro Display` | `public/SF-Pro-Display-{Regular,Medium,Semibold,Bold}.otf` | `shared/useAppleFont.ts` | all of `imessage` (chrome and bubbles) |
 
@@ -76,11 +76,13 @@ SF Pro is Apple-licensed and not redistributable — it lives in `public/` for l
 27. **The active lyric line carries a double glow.** `.pd-line.on` stacks two `drop-shadow`s (7px tight, 22px wide) instead of one soft 12px, which is what makes the typed line look lit rather than just bright.
 28. **`base` draws its own card instead of restyling the shipped IDE.** Hiding the chrome with CSS left the camera zoomed on the caret, so only the top edge of the "code block" ever entered the frame. `BaseScene` now lays the lyrics out with `shared/lyricLayout.ts` (34 chars/line, 58px rows) in a 968x1400 card, and shoots that card **as a close-up**: the stage keeps `perspective: 1800px` with its origin at 540,840, a zero-size `.cb-cam` sits on that origin and takes `translate3d(0,0,camZ) rotateX rotateY rotateZ` from the engine's sprung pose (pitch 8.8->10.2 deg, yaw -13.9->9 deg, roll +-3.9 deg), and `.cb-plane` slides the focus point onto the origin. The scale is multiplied by 1.46 (968 vs the 1280 IDE it was tuned on = the same 75px glyphs, ~19 characters in frame), so the shot runs 2.0-2.8x.
 
-   The camera rides the caret. Its x comes from canvas `measureText` prefix widths in Roboto (a mono grid drifts on a proportional font), the pan follows at 88%, and the pan is sprung (11 rad/s, 8 substeps) rather than `smootherstep(firstVocalSec, lastCharSec)`, because that curve restarts at column 0 on every row and on every soft wrap, which snapped the card sideways. A row change is still a ~390px jump, but the spring settles it in a quarter second; the 8.5 rad/s it started at left the caret off frame for 0.3s. The pan stops are `540/zoom + 60` from each edge so the card always covers the frame, and the gutter is 120px wide so the line numbers clear the border at 2.8x. ANCHOR = 700 parks the active row 700px down the card (12 typed lines above it) instead of at the middle, which is what keeps empty card out of the top of the shot when the camera pulls back at the intro.
+   The camera rides the caret. Its x comes from canvas `measureText` prefix widths in Roboto Mono, the pan follows at 88%, and the pan is sprung (14 rad/s, 8 substeps) rather than `smootherstep(firstVocalSec, lastCharSec)`, because that curve restarts at column 0 on every row and on every soft wrap, which snapped the card sideways. A row change is still a ~390px jump, but the spring settles it in a quarter second; the 8.5 rad/s it started at left the caret off frame for 0.3s. `codeLyrics.ts` inserts the punctuation: a `.` chain for member access where the word takes a capital (`.Toxins`), a `,` every fourth word so the 34-char wrap has somewhere to break, parens around the last word of the row, and a trailing `,`. A `cmt` segment in the sheet becomes `// ...` and stops the chain. Rows that already carry authored punctuation (the-nights) are left untouched. The caret is no longer read from the engine's column but from the last character whose `tAppear` has passed, because the inserted punctuation changes the column count.
+
+   The pan stops are `540/zoom + 60` from each edge so the card always covers the frame, and the gutter is 120px wide so the line numbers clear the border at 2.8x. ANCHOR = 700 parks the active row 700px down the card (12 typed lines above it) instead of at the middle, which is what keeps empty card out of the top of the shot when the camera pulls back at the intro.
 
    `.cb-backdrop` is a 3200px slab of card colour behind the card: the roll and pitch swing the card's corners, and without it the stage gradient showed through the wedge at the frame's edge.
 29. **A line number is printed once per wrapped row, not once per display line.** `buildLayout` splits a long lyric into several display lines that all carry the same `rowIdx`; the card shows `def.ln` only where the row's first character starts (`offset === 0`), which is what an editor does with soft-wrapped lines.
-30. **Roboto is proportional, so the card cannot use the engine's character grid.** `.ch` boxes and `caret.col * CHAR_W` belong to the mono editor. The card types letter by letter from each segment's own `tAppear`, and the caret is placed inline after the last revealed character, so the proportional font never drifts.
+30. **The card types letter by letter, not on a fixed grid.** Even in Roboto Mono the card measures real prefix widths (`canvas.measureText`) rather than assuming `caret.col * CHAR_W`, because `codeLyrics.ts` inserts punctuation into the text and the engine's column no longer matches what is on screen. The caret is placed inline after the last revealed character (last `tAppear` that has passed), so the two never drift.
 
 ## Multi-Song Architecture & Fixes
 
