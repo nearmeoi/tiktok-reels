@@ -10,19 +10,23 @@ import './style.css';
 const MAX_CHARS = 34;
 const LINE_H = 58;
 const GAP = 22;
-// The camera is zoomed past the card, so the active row is pinned to the card's
-// middle (y 480); any other anchor slides the card's edge into shot.
-const ANCHOR = 377;
-const GUTTER = 78;
+// Active row parked 700px down the card: ~12 typed lines stay above it, and the
+// card still covers the frame when the camera pulls back at the intro.
+const ANCHOR = 700;
+const CARD_W = 968;
+const HEAD_H = 74;
+const CARD_CY = HEAD_H + ANCHOR + LINE_H / 2;
+// Wide enough that the line numbers stay in shot at the tightest zoom.
+const GUTTER = 120;
 const FONT_PX = 36;
-const CARD_CY = 480;
+// The perspective origin, and the point the rig rotates around.
+const HALF_W = 540;
+// Keep this much card outside the frame edge, so the gutter clears the border.
+const EDGE = 60;
 
-// Card is 968px wide where the old IDE was 1280, so the engine's scale is
-// multiplied to keep the shot as tight (75px glyphs, ~21 characters in frame).
+// 968px card vs the 1280px IDE the engine's scale was tuned on, so 1.46 keeps the
+// same on-screen density (75px glyphs, ~19 characters in frame).
 const ZOOM_MUL = 1.46;
-// The frame is 386 card px wide; these keep the card's left/right edge outside it.
-const PAN_MIN = 193;
-const PAN_MAX = 775;
 const PAN_LEAD = 24;
 const PAN_FOLLOW = 0.88;
 
@@ -80,14 +84,20 @@ export const BaseScene: React.FC<{
     });
   }, [engine, fontLoaded]);
 
+  const zoomAt = (f: number) => engine.getCameraAtFrame(f).scale * ZOOM_MUL;
+
   // Caret x in card pixels. A wrapped row restarts its x on the next display line,
-  // so the prefix is measured from that line's first character.
+  // so the prefix is measured from that line's first character. The column is
+  // fractional while typing, hence the interpolation.
   const caretXAt = (rowIdx: number, col: number): number => {
     const w = widths?.[rowIdx];
-    // Fallback before the font is measured: a plain advance keeps the caret framed
-    // rather than pinning the camera at its left stop.
+    // Before the font is measured, a plain advance keeps the caret framed instead
+    // of pinning the camera at its left stop.
     if (!w) return GUTTER + col * 17.9;
     const c = clamp(col, 0, w.length - 1);
+    const i0 = Math.floor(c);
+    const i1 = Math.min(i0 + 1, w.length - 1);
+    const px = w[i0] + (w[i1] - w[i0]) * (c - i0);
     let lineOff = 0;
     for (let i = 0; i < layout.lines.length; i++) {
       const ln = layout.lines[i];
@@ -97,31 +107,34 @@ export const BaseScene: React.FC<{
         break;
       }
     }
-    return GUTTER + (w[c] - w[Math.min(lineOff, w.length - 1)]);
+    return GUTTER + (px - w[Math.min(lineOff, w.length - 1)]);
   };
 
-  const focusTargetAt = (sec: number): number => {
-    const idx = engine.activeRowAt(sec);
-    const caret = engine.getSmoothCaretState(sec, idx);
-    const x = caretXAt(idx, caret.col);
-    return clamp(GUTTER + (x - GUTTER) * PAN_FOLLOW + PAN_LEAD, PAN_MIN, PAN_MAX);
-  };
-
-  // The pan is sprung (same 480Hz critically-damped integration as the engine), so
-  // a soft-wrap jump back to column 0 glides instead of snapping the card sideways.
+  // The pan is sprung (same critically-damped 480Hz integration as the engine), so
+  // a soft wrap back to column 0 glides instead of snapping the card sideways. The
+  // stops depend on the frame's zoom: the card must always reach past both edges.
   const panTrack = useMemo(() => {
     if (!widths) return null;
     const total = Math.ceil(config.durationSec * config.fps) + 2;
     const sub = 8;
     const dt = 1 / (config.fps * sub);
-    const omega = 6.5;
-    let p = focusTargetAt(0);
+    // Fast enough that a row change (caret jumping back to column 0) settles in a
+    // quarter second; slower springs park the caret off frame for too long.
+    const omega = 11;
+    const targetAt = (sec: number, f: number) => {
+      const idx = engine.activeRowAt(sec);
+      const caret = engine.getSmoothCaretState(sec, idx);
+      const x = caretXAt(idx, caret.col);
+      const edge = HALF_W / zoomAt(f) + EDGE;
+      return clamp(GUTTER + (x - GUTTER) * PAN_FOLLOW + PAN_LEAD, edge, CARD_W - edge);
+    };
+    let p = targetAt(0, 0);
     let v = 0;
     const out: number[] = [];
     for (let f = 0; f < total; f++) {
       out.push(p);
       for (let k = 0; k < sub; k++) {
-        const target = focusTargetAt((f + (k + 0.5) / sub) / config.fps);
+        const target = targetAt((f + (k + 0.5) / sub) / config.fps, f);
         const acc = omega * omega * (target - p) - 2 * omega * v;
         v += acc * dt;
         p += v * dt;
@@ -129,7 +142,7 @@ export const BaseScene: React.FC<{
     }
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [widths, layout, config.fps, config.durationSec]);
+  }, [widths, layout, engine, config.fps, config.durationSec]);
 
   const actIdx = engine.activeRowAt(t);
   const caret = engine.getSmoothCaretState(t, actIdx);
@@ -138,7 +151,10 @@ export const BaseScene: React.FC<{
   const cam = engine.getCameraAtFrame(frame);
   const zoom = cam.scale * ZOOM_MUL;
   const camZ = PERSPECTIVE * (1 - 1 / zoom);
-  const followX = panTrack?.[Math.min(panTrack.length - 1, Math.max(0, Math.round(frame)))] ?? PAN_MIN;
+  const followX =
+    panTrack?.[Math.min(panTrack.length - 1, Math.max(0, Math.round(frame)))] ??
+    HALF_W / zoom + EDGE;
+  // Handheld sway, divided by the zoom so it stays a few screen pixels.
   const swayX = (Math.sin(t * 1.1) * 4.0 + Math.sin(t * 2.15) * 1.4) / zoom;
   const swayY = (Math.cos(t * 0.85) * 3.0) / zoom;
   const hrz = Math.sin(t * 0.7) * 0.25;
@@ -154,8 +170,11 @@ export const BaseScene: React.FC<{
       >
         <div
           className="cb-plane"
-          style={{ transform: `translate3d(${(swayX - followX).toFixed(2)}px, ${(swayY - CARD_CY).toFixed(2)}px, 0)` }}
+          style={{
+            transform: `translate3d(${(swayX - followX).toFixed(2)}px, ${(swayY - CARD_CY).toFixed(2)}px, 0)`,
+          }}
         >
+          <div className="cb-backdrop" />
           <div className="cb-card">
             <div className="cb-head">
               <span className="cb-dot r" />

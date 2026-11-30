@@ -1,32 +1,53 @@
 .cb-stage {
+  position: relative;
   background:
     radial-gradient(ellipse 90% 60% at 50% 42%, #121828 0%, #070a12 60%, #030407 100%);
   font-family: 'Roboto', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   /* Depth for the rig's rotateX/Y; without it the tilt reads as a skew. */
   perspective: 1800px;
+  perspective-origin: 540px 840px;
   overflow: hidden;
 }
 
-/* The rig pivots on the frame centre, which is where the caret is placed. */
+/* Zero-size rig pinned on the perspective origin, so camZ magnifies about it and
+   the rotateX/Y/Z pivot on the caret. */
 .cb-cam {
   position: absolute;
-  inset: 0;
+  left: 540px;
+  top: 840px;
+  width: 0;
+  height: 0;
   transform-style: preserve-3d;
 }
 
-/* The focus point (caret x, card middle) is translated onto the frame centre. */
+/* Slides the focus point (caret x, active row) onto the rig origin. */
 .cb-plane {
   position: absolute;
   left: 0;
   top: 0;
+  width: 0;
+  height: 0;
   transform-style: preserve-3d;
 }
 
+/* The tilt swings the card's corners, so a slab behind it keeps the stage from
+   showing through the wedge at the frame's edge. */
+.cb-backdrop {
+  position: absolute;
+  left: -1200px;
+  top: -1200px;
+  width: 3200px;
+  height: 3200px;
+  background: #0b101c;
+}
+
 .cb-card {
-  position: relative;
+  position: absolute;
+  left: 0;
+  top: 0;
   width: 968px;
-  height: 960px;
+  height: 1400px;
   border: 2px solid rgba(125, 207, 255, 0.18);
   border-radius: 26px;
   background: linear-gradient(180deg, #0d1322 0%, #070a13 100%);
@@ -65,7 +86,7 @@
 
 .cb-body {
   position: relative;
-  height: 886px;
+  height: 1326px;
   overflow: hidden;
 }
 
@@ -92,7 +113,7 @@
 
 .cb-ln {
   flex: none;
-  width: 78px;
+  width: 120px;
   padding-right: 20px;
   text-align: right;
   font-size: 26px;
