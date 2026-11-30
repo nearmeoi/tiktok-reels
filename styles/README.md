@@ -3,7 +3,7 @@
 Multi-style + multi-song visual layer powered by `src/songRegistry.ts`.
 Three styles live here, and they work both through the dedicated preview entry point (`styles/index.ts`) and through the unified `LyricStudio` composition in `src/Root.tsx` (`{ variant, songId }`).
 
-- **`base`** — the code-block variant: one `BaseScene` that draws a single rounded editor card (window dots, file name, line numbers, syntax colours, caret) and types the lyrics inside it, set in Roboto. It reuses the song engine and shared layout, not the 3D camera.
+- **`base`** - the code-block variant: one `BaseScene` that draws a single rounded editor card (window dots, file name, line numbers, syntax colours, caret) and types the lyrics inside it, set in Roboto. It reuses the song engine and shared layout, and puts the engine's sprung camera on the card at 30% tilt with a typing pan.
 - **`imessage`**, **`pixeldrive`** — scene variants: components that do not use the editor at all. They pull song data via `src/songRegistry.ts` (`engine.rows`, `activeRowAt`, `getSmoothCaretState`, `plainLines`, `chatMeta`, plus the 480Hz scroll in `shared/lyricLayout.ts`).
 
 ## Preview & rendering
@@ -74,7 +74,7 @@ SF Pro is Apple-licensed and not redistributable — it lives in `public/` for l
 25. **The skyline needed windows, not boxes.** The far layer put 8-13 windows on a fixed 4-column grid anchored to the building's top-left, so any building wider than ~200px or taller than ~150px read as a plain box behind the pines. Windows are now precomputed per building from its own size (30x36 cells, ~45% left dark, ~14% of the rest full-bright `--skin`), once at module scope, so the per-frame cost does not grow with the window count.
 26. **The headlight fails on purpose.** `beamOn(t)` walks uneven 1.1-4.5s stretches at ~54% on. It uses a small integer hash rather than `rand()`: the sin-based hash returned near-identical sequences for nearby seeds, which left the beam on for 22 of the 30 seconds. The beam is a hot core plus a cool cone, so the lamp reads as a lamp instead of a haze.
 27. **The active lyric line carries a double glow.** `.pd-line.on` stacks two `drop-shadow`s (7px tight, 22px wide) instead of one soft 12px, which is what makes the typed line look lit rather than just bright.
-28. **`base` draws its own card instead of restyling the shipped IDE.** Hiding the chrome with CSS left the camera zoomed on the caret, so only the top edge of the "code block" ever entered the frame. `BaseScene` now lays the lyrics out with `shared/lyricLayout.ts` (34 chars/line, 58px rows) inside a fixed 968×960 card, so the block, its header and its line numbers are always on screen. The 3D camera (and with it the handheld wobble) was dropped for this variant; the vertical 480Hz scroll still drives it.
+28. **`base` draws its own card instead of restyling the shipped IDE.** Hiding the chrome with CSS left the camera zoomed on the caret, so only the top edge of the "code block" ever entered the frame. `BaseScene` now lays the lyrics out with `shared/lyricLayout.ts` (34 chars/line, 58px rows) inside a fixed 968×960 card, so the block, its header and its line numbers are always on screen. The engine's camera is kept but **reframed for the card**: pitch/roll cut to 30% (10° on a full IDE reads as a skew on a card), the push-in turned into a scale around 1 (`zoom = 1 + (scale − 1.92) × 0.45`, so the intro grows 0.76 → 1, a row glide dips ~5%, the outro pulls back), and a ±22px pan that follows the typed fraction. The pan is recovered from the smoothed `ry` (`u = (ry + 14.2) / 20.7`) instead of `smootherstep(firstVocalSec, lastCharSec)`, because the raw curve restarts at 0 on every row and would snap the card sideways; reading it out of the sprung pose makes the row change ease instead. Handheld `hx/hy/hrz` is added per frame on top.
 29. **A line number is printed once per wrapped row, not once per display line.** `buildLayout` splits a long lyric into several display lines that all carry the same `rowIdx`; the card shows `def.ln` only where the row's first character starts (`offset === 0`), which is what an editor does with soft-wrapped lines.
 30. **Roboto is proportional, so the card cannot use the engine's character grid.** `.ch` boxes and `caret.col * CHAR_W` belong to the mono editor. The card types letter by letter from each segment's own `tAppear`, and the caret is placed inline after the last revealed character, so the proportional font never drifts.
 
@@ -86,7 +86,7 @@ SF Pro is Apple-licensed and not redistributable — it lives in `public/` for l
 
 ## Not covered
 
-- Motion language beyond the scroll: the handheld wobble (`hx/hy/hrz` in `src/lyricEngine.ts`) and the 3D camera live only in the legacy `src/` scenes (`LyricIdeScene`, `CenteredLyricScene`); none of the three style variants use them.
+- Motion language beyond the scroll: the handheld wobble (`hx/hy/hrz` in `src/lyricEngine.ts`) and the 3D camera live only in the legacy `src/` scenes (`LyricIdeScene`, `CenteredLyricScene`); `base` re-uses the engine's sprung camera but at 30% tilt (see finding 28), and `imessage`/`pixeldrive` have their own rigs.
 
 ## Watermark
 

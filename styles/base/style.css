@@ -3,6 +3,17 @@
     radial-gradient(ellipse 90% 60% at 50% 42%, #121828 0%, #070a12 60%, #030407 100%);
   font-family: 'Roboto', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
+  /* Depth for the rig's rotateX/Y; without it the tilt reads as a skew. */
+  perspective: 1600px;
+}
+
+/* Pivot on the active row (y 794 of 1920) so the line being typed holds still
+   while the rest of the card swings. */
+.cb-rig {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 41.4%;
+  will-change: transform;
 }
 
 .cb-card {
