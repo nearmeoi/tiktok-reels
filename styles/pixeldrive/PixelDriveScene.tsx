@@ -23,13 +23,25 @@ const rand = (i: number) => {
   return v - Math.floor(v);
 };
 
-const BUILDINGS = Array.from({ length: 5 }, (_, i) => ({
-  x: i * 440 + Math.round(rand(i + 31) * 40),
-  w: 250 + Math.round(rand(i + 71) * 120),
-  h: 120 + Math.round(rand(i + 111) * 150),
-  wins: 8 + Math.floor(rand(i + 151) * 6),
-}));
-
+// Windows are precomputed once: they never move, and a grid per building keeps the
+// skyline from reading as plain boxes behind the pines.
+const BUILDINGS = Array.from({ length: 5 }, (_, i) => {
+  const w = 240 + Math.round(rand(i + 71) * 130);
+  const h = 120 + Math.round(rand(i + 111) * 170);
+  const cols = Math.max(2, Math.floor((w - 36) / 30));
+  const rows = Math.max(2, Math.floor((h - 40) / 36));
+  const wins: { x: number; y: number; lit: boolean; o: number }[] = [];
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const n = rand(i * 131 + r * 17 + c * 7);
+      if (n < 0.45) continue; // dark flat
+      wins.push({ x: 20 + c * 30, y: 24 + r * 36, lit: n > 0.86, o: n > 0.86 ? 0.9 : 0.3 + n * 0.2 });
+    }
+  }
+  // A building with no window at all reads as the plain box the skyline used to be.
+  if (wins.length === 0) wins.push({ x: 20, y: 24, lit: true, o: 0.9 });
+  return { x: i * 432 + Math.round(rand(i + 31) * 30), w, h, wins };
+});
 const PINES = Array.from({ length: 24 }, (_, i) => ({
   x: i * 92 + Math.round(rand(i + 11) * 40),
   w: 60 + Math.round(rand(i + 51) * 70),
@@ -57,7 +69,27 @@ const VEH_PX = 6;
 const VEH_W = SPRITE_W * VEH_PX;
 const VEH_H = SPRITE_H * VEH_PX;
 
-const Scooter: React.FC<{ readonly bob: number }> = ({ bob }) => (
+// The scooter's headlight is failing: long, uneven stretches of on and off.
+// Integer hash, because the sin-based rand() correlates across nearby seeds.
+const hash01 = (n: number) => {
+  let x = Math.imul(n ^ 0x9e3779b9, 0x85ebca6b);
+  x ^= x >>> 13;
+  x = Math.imul(x, 0xc2b2ae35);
+  x ^= x >>> 16;
+  return (x >>> 0) / 4294967296;
+};
+
+const beamOn = (t: number): boolean => {
+  let acc = 0;
+  for (let i = 0; i < 60; i++) {
+    const len = 1.1 + hash01(i * 2 + 1) * 3.4;
+    if (t < acc + len) return hash01(i * 2 + 2) > 0.5;
+    acc += len;
+  }
+  return true;
+};
+
+const Scooter: React.FC<{ readonly bob: number; readonly beam: number }> = ({ bob, beam }) => (
   <div
     className="pd-veh"
     style={{
@@ -69,7 +101,7 @@ const Scooter: React.FC<{ readonly bob: number }> = ({ bob }) => (
     }}
   >
     <div className="pd-veh-shadow" />
-    <div className="pd-beam" />
+    <div className="pd-beam" style={{ opacity: beam }} />
     <ScooterSprite px={VEH_PX} />
   </div>
 );
@@ -143,15 +175,11 @@ export const PixelDriveScene: React.FC<{
           <React.Fragment key={off}>
             {BUILDINGS.map((b, i) => (
               <div key={`b${i}`} className="pd-bldg" style={{ left: off + b.x, width: b.w, height: b.h }}>
-                {Array.from({ length: b.wins }, (_, k) => (
+                {b.wins.map((w, k) => (
                   <div
                     key={k}
-                    className="pd-win"
-                    style={{
-                      left: 26 + (k % 4) * 52,
-                      top: 28 + Math.floor(k / 4) * 40,
-                      opacity: (k + i) % 4 === 0 ? 0.22 : 0.6,
-                    }}
+                    className={w.lit ? 'pd-win lit' : 'pd-win'}
+                    style={{ left: w.x, top: w.y, opacity: w.o }}
                   />
                 ))}
               </div>
@@ -207,7 +235,7 @@ export const PixelDriveScene: React.FC<{
         />
       ))}
 
-      <Scooter bob={bob} />
+      <Scooter bob={bob} beam={beamOn(t) ? 1 : 0} />
 
       <div className="pd-lyrics">
         <div className="pd-scroll" style={{ transform: `translate3d(0, ${(-scroll).toFixed(2)}px, 0)` }}>
