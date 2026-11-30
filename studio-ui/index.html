@@ -1,2851 +1,623 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lyric Studio</title>
-  <style>
-    @font-face {
-      font-family: 'SF Pro Display';
-      src: url('../public/SF-Pro-Display-Regular.otf') format('opentype');
-      font-weight: 400;
-      font-style: normal;
-      font-display: swap;
-    }
-    @font-face {
-      font-family: 'SF Pro Display';
-      src: url('../public/SF-Pro-Display-Medium.otf') format('opentype');
-      font-weight: 500;
-      font-style: normal;
-      font-display: swap;
-    }
-    @font-face {
-      font-family: 'SF Pro Display';
-      src: url('../public/SF-Pro-Display-Semibold.otf') format('opentype');
-      font-weight: 600;
-      font-style: normal;
-      font-display: swap;
-    }
-    @font-face {
-      font-family: 'SF Pro Display';
-      src: url('../public/SF-Pro-Display-Bold.otf') format('opentype');
-      font-weight: 700;
-      font-style: normal;
-      font-display: swap;
-    }
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Lyric Studio</title>
+<style>
+  :root{
+    --bg:#0b0d12; --panel:#12151d; --panel-2:#171b25; --line:#232938;
+    --text:#e6e9f2; --dim:#8b93a7; --accent:#7dcfff; --ok:#9ece6a; --warn:#e0af68; --err:#f7768e;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 "Segoe UI",system-ui,sans-serif}
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{background:var(--panel-2);border:1px solid var(--line);border-radius:7px;padding:6px 10px;cursor:pointer}
+  button:hover:not(:disabled){border-color:#3a4560}
+  button:disabled{opacity:.45;cursor:default}
+  button.primary{background:#1b3a4d;border-color:#2b6a8c;color:#bfe9ff}
+  button.danger{color:var(--err)}
+  input,select,textarea{background:#0e1118;border:1px solid var(--line);border-radius:6px;padding:5px 7px;width:100%}
+  input:focus,select:focus,textarea:focus{outline:1px solid #2b6a8c;border-color:#2b6a8c}
+  label.f{display:block;font-size:11px;color:var(--dim);margin:8px 0 3px;text-transform:uppercase;letter-spacing:.4px}
 
-    :root {
-      --sf: 'SF Pro Display', -apple-system, BlinkMacSystemFont, sans-serif;
-      --text: #f6f8ff;
-      --text-dim: rgba(235, 242, 255, 0.64);
-      --text-mute: rgba(220, 230, 250, 0.42);
-      --cyan: #5cc8ff;
-      --blue: #2997ff;
-      --mint: #4be3b5;
-      --glass-blur: blur(28px) saturate(190%) brightness(1.07);
-      --glass-bg: linear-gradient(
-        135deg,
-        rgba(255, 255, 255, 0.22) 0%,
-        rgba(255, 255, 255, 0.08) 45%,
-        rgba(255, 255, 255, 0.04) 70%,
-        rgba(255, 255, 255, 0.16) 100%
-      );
-      --glass-rim:
-        inset 0 1px 0.5px rgba(255, 255, 255, 0.62),
-        inset 0 -1px 0.5px rgba(255, 255, 255, 0.16),
-        inset 1px 0 0.5px rgba(255, 255, 255, 0.24),
-        inset -1px 0 0.5px rgba(255, 255, 255, 0.14),
-        inset 0 10px 24px rgba(255, 255, 255, 0.06),
-        0 14px 34px rgba(0, 0, 0, 0.38),
-        0 2px 8px rgba(0, 0, 0, 0.24);
-    }
+  header{display:flex;align-items:center;gap:14px;padding:9px 14px;border-bottom:1px solid var(--line);background:var(--panel)}
+  header h1{font-size:14px;margin:0;letter-spacing:.6px}
+  header h1 b{color:var(--accent)}
+  #status{margin-left:auto;font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
+  #status.busy{color:var(--warn)}
+  #status.err{color:var(--err)}
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: var(--sf);
-      -webkit-tap-highlight-color: transparent;
-    }
+  main{display:grid;grid-template-columns:290px minmax(420px,1fr) 400px;height:calc(100% - 45px)}
+  aside,section{overflow:auto;min-height:0}
+  #left{border-right:1px solid var(--line);padding:12px}
+  #center{padding:12px;display:flex;flex-direction:column;gap:10px;align-items:center;background:#090b10}
+  #right{border-left:1px solid var(--line);padding:12px}
+  h2{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--dim);margin:16px 0 7px}
+  h2:first-child{margin-top:0}
+  .row{display:flex;gap:6px}
+  .row>*{flex:1;min-width:0}
+  .muted{color:var(--dim)}
+  .tiny{font-size:11px}
 
-    html, body {
-      min-height: 100%;
-      background:
-        radial-gradient(circle at 20% 15%, #16294a 0%, transparent 45%),
-        radial-gradient(circle at 82% 85%, #231942 0%, transparent 48%),
-        #07090f;
-      color: var(--text);
-      -webkit-font-smoothing: antialiased;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 18px 12px;
-    }
+  #projects{display:flex;flex-direction:column;gap:4px;max-height:210px;overflow:auto}
+  #projects button{text-align:left;padding:6px 8px;display:block;width:100%}
+  #projects button.on{border-color:#2b6a8c;background:#152430}
+  #projects .t{display:block;font-size:12px}
+  #projects .s{display:block;font-size:11px;color:var(--dim)}
 
-    button, input, textarea, a {
-      font-family: var(--sf);
-      color: inherit;
-    }
+  #wave{width:100%;height:54px;background:#0e1118;border:1px solid var(--line);border-radius:6px;display:block}
 
-    .num {
-      font-variant-numeric: tabular-nums;
-    }
+  #stage{position:relative;aspect-ratio:9/16;height:min(72vh,640px);background:#000;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  #stage video{width:100%;height:100%;object-fit:contain;background:#000}
+  #stage .empty{position:absolute;inset:0;display:grid;place-items:center;color:#4a5570;font-size:12px;text-align:center;padding:20px}
+  #transport{display:flex;align-items:center;gap:8px;width:100%;max-width:640px}
+  #scrub{flex:1}
+  #clock{font-variant-numeric:tabular-nums;color:var(--dim);font-size:12px;min-width:96px;text-align:right}
 
-    /* ==================== MOBILE FRAME ==================== */
-    .phone {
-      position: relative;
-      width: 398px;
-      height: 812px;
-      max-height: calc(100dvh - 28px);
-      border-radius: 46px;
-      overflow: hidden;
-      background: #0a0d16;
-      box-shadow:
-        0 36px 90px rgba(0, 0, 0, 0.72),
-        0 0 0 1px rgba(255, 255, 255, 0.14),
-        inset 0 0 0 1.5px rgba(255, 255, 255, 0.08);
-      display: flex;
-      flex-direction: column;
-      isolation: isolate;
-    }
+  #lines{display:flex;flex-direction:column;gap:5px;max-height:42vh;overflow:auto;padding-right:2px}
+  .ln{display:grid;grid-template-columns:1fr 54px 54px 62px;gap:4px;align-items:center;background:var(--panel-2);border:1px solid var(--line);border-radius:7px;padding:5px}
+  .ln input[type=text]{grid-column:1/-1}
+  .ln .num{width:100%;text-align:right;font-variant-numeric:tabular-nums}
+  .ln .tools{display:flex;gap:3px}
+  .ln .tools button{padding:3px 5px;font-size:11px}
+  .ln.on{border-color:#2b6a8c}
+  #exports{display:flex;flex-direction:column;gap:4px;max-height:150px;overflow:auto}
+  #exports div{display:flex;gap:6px;align-items:center;font-size:11px}
+  #exports span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dim)}
 
-    .ambient-mesh {
-      position: absolute;
-      inset: -60px;
-      z-index: 0;
-      pointer-events: none;
-      overflow: hidden;
-      background: #080b13;
-    }
-    .orb {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(56px);
-      opacity: 0.62;
-      animation: floatOrb 14s ease-in-out infinite alternate;
-    }
-    .orb.o1 {
-      width: 280px;
-      height: 280px;
-      left: -40px;
-      top: -30px;
-      background: radial-gradient(circle, #1d7bf2, #0d3b8c 70%);
-    }
-    .orb.o2 {
-      width: 260px;
-      height: 260px;
-      right: -50px;
-      top: 260px;
-      background: radial-gradient(circle, #7a4fff, #2d1966 70%);
-      animation-delay: -5s;
-    }
-    .orb.o3 {
-      width: 300px;
-      height: 300px;
-      left: 30px;
-      bottom: -60px;
-      background: radial-gradient(circle, #1bb8b0, #0c3b5e 72%);
-      animation-delay: -9s;
-    }
-    @keyframes floatOrb {
-      0% { transform: translate3d(0, 0, 0) scale(1); }
-      100% { transform: translate3d(24px, -22px, 0) scale(1.1); }
-    }
+  #hits{display:flex;flex-direction:column;gap:4px;max-height:150px;overflow:auto}
+  #hits button{text-align:left;font-size:11px;padding:5px 7px;display:flex;flex-direction:column;gap:1px}
+  .hint{font-size:11px;color:#6b7490;margin:6px 0 0}
+  kbd{background:#0e1118;border:1px solid var(--line);border-radius:4px;padding:0 4px;font-size:11px}
+  #tapbar{display:none;align-items:center;gap:8px;background:#152430;border:1px solid #2b6a8c;border-radius:7px;padding:6px 8px;font-size:11px}
+  #tapbar.on{display:flex}
 
-    /* ==================== CORE LIQUID GLASS PRIMITIVES ==================== */
-    .lg {
-      position: relative;
-      background: var(--glass-bg);
-      backdrop-filter: var(--glass-blur);
-      -webkit-backdrop-filter: var(--glass-blur);
-      box-shadow: var(--glass-rim);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      overflow: hidden;
-    }
-    .lg::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background: radial-gradient(
-        150px circle at var(--mx, 30%) var(--my, 0%),
-        rgba(255, 255, 255, 0.28),
-        transparent 65%
-      );
-      opacity: 0.75;
-    }
-
-    .lg-blue {
-      position: relative;
-      background: linear-gradient(
-        135deg,
-        rgba(86, 184, 255, 0.68) 0%,
-        rgba(32, 128, 248, 0.52) 52%,
-        rgba(22, 102, 228, 0.66) 100%
-      );
-      backdrop-filter: blur(24px) saturate(200%);
-      -webkit-backdrop-filter: blur(24px) saturate(200%);
-      border: 1px solid rgba(165, 222, 255, 0.45);
-      box-shadow:
-        inset 0 1px 0.5px rgba(255, 255, 255, 0.78),
-        inset 0 -1px 1px rgba(10, 48, 120, 0.45),
-        inset 0 10px 20px rgba(255, 255, 255, 0.18),
-        0 10px 26px rgba(28, 130, 255, 0.42);
-      color: #ffffff;
-    }
-
-    .lg-btn {
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.16s, opacity 0.16s;
-      flex: none;
-    }
-    .lg-btn:hover { filter: brightness(1.1); transform: scale(1.03); }
-    .lg-btn:active { transform: scale(0.92); }
-    .lg-btn:disabled { opacity: 0.42; cursor: not-allowed; transform: none; }
-
-    .glass-toast {
-      position: absolute;
-      top: 16px;
-      left: 50%;
-      transform: translateX(-50%) translateY(-80px);
-      z-index: 40;
-      padding: 9px 18px;
-      border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 600;
-      white-space: nowrap;
-      pointer-events: none;
-      opacity: 0;
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s;
-    }
-    .glass-toast.show {
-      transform: translateX(-50%) translateY(0);
-      opacity: 1;
-    }
-
-    .empty-glass {
-      border-radius: 26px;
-      padding: 26px 18px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 10px;
-    }
-    .empty-glass h3 {
-      font-size: 15px;
-      font-weight: 600;
-    }
-    .empty-glass p {
-      font-size: 12.5px;
-      color: var(--text-dim);
-      line-height: 1.45;
-      max-width: 240px;
-    }
-    .empty-cta {
-      margin-top: 4px;
-      height: 36px;
-      padding: 0 18px;
-      border-radius: 999px;
-      border: none;
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    /* ==================== SCREENS LAYOUT ==================== */
-    .screens {
-      position: relative;
-      z-index: 2;
-      flex: 1;
-      min-height: 0;
-      display: flex;
-      flex-direction: column;
-    }
-    .screen {
-      display: none;
-      flex: 1;
-      min-height: 0;
-      flex-direction: column;
-      padding-bottom: 92px;
-      animation: glassIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .screen.active { display: flex; }
-
-    @keyframes glassIn {
-      from { opacity: 0; transform: scale(0.985) translateY(8px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
-    }
-
-    /* ==================== FLOATING TOP NAV BAR ==================== */
-    .top-float {
-      padding: 16px 16px 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      z-index: 8;
-    }
-    .top-capsule {
-      height: 38px;
-      padding: 0 18px;
-      border-radius: 999px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 13.5px;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-    }
-
-    /* ==================== IMMERSIVE TOP VIDEO STAGE ==================== */
-    .hero-stage {
-      position: relative;
-      margin: 0 14px;
-      height: 326px;
-      border-radius: 30px;
-      overflow: hidden;
-      background: #05070c;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
-      flex: none;
-    }
-    .hero-stage .lg {
-      background: linear-gradient(
-        135deg,
-        rgba(12, 16, 28, 0.76) 0%,
-        rgba(12, 16, 28, 0.56) 55%,
-        rgba(12, 16, 28, 0.72) 100%
-      );
-      border-color: rgba(255, 255, 255, 0.22);
-    }
-    .hero-stage video {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      display: block;
-      background: #06080f;
-      cursor: pointer;
-    }
-    .hero-still {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      background: #06080f;
-      z-index: 3;
-      display: none;
-      cursor: pointer;
-    }
-    .hero-still.show {
-      display: block;
-    }
-    .stage-overlay-top {
-      position: absolute;
-      top: 12px;
-      left: 12px;
-      right: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      z-index: 5;
-    }
-    .stage-badge-left {
-      position: absolute;
-      left: 12px;
-      bottom: 62px;
-      height: 28px;
-      padding: 0 11px;
-      border-radius: 999px;
-      display: inline-flex;
-      align-items: center;
-      font-size: 11px;
-      font-weight: 600;
-      color: rgba(255, 255, 255, 0.9);
-      z-index: 5;
-      pointer-events: none;
-    }
-    .stage-snap-btn {
-      position: absolute;
-      right: 12px;
-      bottom: 62px;
-      width: 36px;
-      height: 36px;
-      z-index: 5;
-    }
-
-    .stage-scrub-glass {
-      position: absolute;
-      left: 12px;
-      right: 12px;
-      bottom: 12px;
-      height: 42px;
-      border-radius: 999px;
-      padding: 0 12px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      z-index: 5;
-    }
-    .scrub-play {
-      background: transparent;
-      border: none;
-      width: 24px;
-      height: 24px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      font-size: 12px;
-      flex: none;
-    }
-    .glass-slider {
-      flex: 1;
-      min-width: 0;
-      -webkit-appearance: none;
-      appearance: none;
-      height: 4px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.24);
-      outline: none;
-      cursor: pointer;
-    }
-    .glass-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: #ffffff;
-      box-shadow: 0 0 10px rgba(255, 255, 255, 0.9), 0 2px 6px rgba(0, 0, 0, 0.4);
-    }
-    .scrub-clock {
-      font-size: 11px;
-      font-weight: 600;
-      color: rgba(255, 255, 255, 0.88);
-      min-width: 33px;
-      text-align: center;
-      flex: none;
-    }
-    .scrub-clock.dim {
-      color: var(--text-dim);
-    }
-    .scrub-mute {
-      background: transparent;
-      border: none;
-      width: 24px;
-      height: 24px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      flex: none;
-    }
-
-    /* ==================== SCREEN 0: HOME ==================== */
-    .home-body {
-      flex: 1;
-      min-height: 0;
-      padding: 6px 16px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      overflow-y: auto;
-      scrollbar-width: none;
-    }
-    .home-body::-webkit-scrollbar { display: none; }
-
-    .hero-yt-card {
-      border-radius: 26px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      flex: none;
-    }
-    .card-kicker {
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--text-dim);
-    }
-    .yt-pill {
-      height: 46px;
-      border-radius: 999px;
-      background: rgba(6, 9, 16, 0.48);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.38);
-      padding: 0 6px 0 14px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .yt-pill input {
-      flex: 1;
-      min-width: 0;
-      background: transparent;
-      border: none;
-      outline: none;
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--text);
-    }
-    .yt-pill input::placeholder { color: var(--text-mute); }
-    .btn-clear-url {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      border: none;
-      background: rgba(255, 255, 255, 0.14);
-      color: var(--text-dim);
-      font-size: 13px;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      flex: none;
-    }
-    .btn-clear-url.show { display: inline-flex; }
-    .btn-fetch-pill {
-      height: 34px;
-      padding: 0 16px;
-      border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-      border: none;
-      transition: transform 0.14s, opacity 0.14s;
-      flex: none;
-    }
-    .btn-fetch-pill:active { transform: scale(0.94); }
-    .btn-fetch-pill:disabled { opacity: 0.65; cursor: wait; }
-
-    .sec-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 4px;
-      flex: none;
-    }
-    .sec-head h3 {
-      font-size: 14px;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-    }
-    .sec-head span {
-      font-size: 12px;
-      color: var(--text-dim);
-    }
-
-    .session-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      flex: none;
-    }
-    .session-item {
-      border-radius: 20px;
-      padding: 11px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      cursor: pointer;
-      text-align: left;
-    }
-    .session-item b {
-      display: block;
-      font-size: 13px;
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .session-item small {
-      font-size: 11.5px;
-      color: var(--text-dim);
-    }
-
-    .template-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 11px;
-      flex: none;
-    }
-    .tpl-card {
-      position: relative;
-      aspect-ratio: 9 / 12.5;
-      border-radius: 22px;
-      overflow: hidden;
-      border: 1.5px solid rgba(255, 255, 255, 0.16);
-      background: #0e121d;
-      cursor: pointer;
-      padding: 0;
-      text-align: left;
-      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s;
-    }
-    .tpl-card:hover { transform: translateY(-2px); }
-    .tpl-card:active { transform: scale(0.97); }
-    .tpl-card.on {
-      border-color: rgba(135, 215, 255, 0.9);
-      box-shadow: 0 0 0 1px rgba(92, 200, 255, 0.35), 0 12px 24px rgba(0, 0, 0, 0.45);
-    }
-    .tpl-card img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .tpl-meta {
-      position: absolute;
-      left: 8px;
-      right: 8px;
-      bottom: 8px;
-      border-radius: 15px;
-      padding: 8px 11px;
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 6px;
-      background: linear-gradient(135deg, rgba(10, 14, 24, 0.76), rgba(10, 14, 24, 0.56));
-    }
-    .tpl-meta b {
-      font-size: 12.5px;
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .tpl-meta small {
-      font-size: 10.5px;
-      color: var(--text-dim);
-      flex: none;
-    }
-
-    /* ==================== SCREEN 1: AUDIO & TRIM ==================== */
-    .deck {
-      flex: 1;
-      min-height: 0;
-      padding: 12px 16px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 11px;
-      overflow-y: auto;
-      scrollbar-width: none;
-    }
-    .deck::-webkit-scrollbar { display: none; }
-
-    .song-banner {
-      border-radius: 24px;
-      padding: 13px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .song-banner-info { min-width: 0; }
-    .song-banner-info h2 {
-      font-size: 16.5px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .song-banner-info p {
-      font-size: 12.5px;
-      color: var(--text-dim);
-      margin-top: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .dur-capsule {
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      flex: none;
-    }
-
-    .wave-glass-card {
-      border-radius: 26px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 11px;
-    }
-    .audio-time-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 11.5px;
-      font-weight: 600;
-    }
-    .audio-time-row .play-clock { color: var(--cyan); }
-    .audio-time-row .tot-clock { color: var(--text-dim); }
-
-    .wave-stage {
-      position: relative;
-      height: 88px;
-      border-radius: 18px;
-      background: rgba(5, 8, 15, 0.55);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      overflow: hidden;
-      user-select: none;
-      touch-action: none;
-      cursor: pointer;
-    }
-    .wave-stage canvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-    .w-dim {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      background: rgba(5, 7, 13, 0.66);
-      backdrop-filter: blur(2px);
-      pointer-events: none;
-    }
-    .w-dim.l { left: 0; }
-    .w-dim.r { right: 0; }
-    .w-frame {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      border-top: 2px solid var(--cyan);
-      border-bottom: 2px solid var(--cyan);
-      box-shadow: inset 0 0 18px rgba(92, 200, 255, 0.16);
-      cursor: grab;
-      z-index: 2;
-    }
-    .w-frame:active { cursor: grabbing; }
-    .w-grip {
-      position: absolute;
-      top: 4px;
-      bottom: 4px;
-      width: 10px;
-      margin-left: -5px;
-      border-radius: 999px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(130, 212, 255, 0.9));
-      box-shadow: 0 0 12px rgba(92, 200, 255, 0.65), 0 2px 5px rgba(0, 0, 0, 0.45);
-      cursor: ew-resize;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 4;
-    }
-    .w-grip::after {
-      content: '';
-      width: 2px;
-      height: 18px;
-      border-radius: 2px;
-      background: rgba(10, 20, 40, 0.7);
-    }
-    .w-head {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      width: 2px;
-      background: #ffffff;
-      box-shadow: 0 0 10px #ffffff;
-      pointer-events: none;
-      z-index: 5;
-    }
-
-    /* Full Audio Transport Deck */
-    .audio-transport {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .transport-mid {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .t-pill-btn {
-      height: 32px;
-      padding: 0 10px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(255, 255, 255, 0.08);
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.15s, border-color 0.15s, transform 0.12s;
-    }
-    .t-pill-btn:active { transform: scale(0.94); }
-    .t-pill-btn.on {
-      border-color: rgba(125, 212, 255, 0.7);
-      background: rgba(45, 150, 255, 0.34);
-      color: #ffffff;
-    }
-    .vol-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .vol-row .glass-slider {
-      max-width: 90px;
-    }
-
-    .trim-bar-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .time-group {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-    .nudge-btn {
-      width: 26px;
-      height: 30px;
-      border-radius: 9px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(255, 255, 255, 0.08);
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .nudge-btn:active { transform: scale(0.92); }
-    .time-field {
-      width: 68px;
-      height: 30px;
-      border-radius: 9px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(0, 0, 0, 0.32);
-      text-align: center;
-      font-size: 12px;
-      font-weight: 600;
-      outline: none;
-    }
-    .time-field:focus { border-color: var(--cyan); }
-
-    .mark-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-    .mark-btn {
-      height: 34px;
-      border-radius: 14px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: transform 0.12s;
-    }
-    .mark-btn:active { transform: scale(0.96); }
-
-    .preset-pills {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-    .preset-glass {
-      border-radius: 16px;
-      padding: 8px 6px;
-      text-align: center;
-      cursor: pointer;
-      transition: transform 0.12s;
-    }
-    .preset-glass:active { transform: scale(0.96); }
-    .preset-glass.on {
-      border-color: rgba(125, 212, 255, 0.65);
-      background: linear-gradient(135deg, rgba(60, 165, 255, 0.34), rgba(60, 165, 255, 0.12));
-    }
-    .preset-glass b { display: block; font-size: 12px; font-weight: 600; }
-    .preset-glass small { font-size: 10.5px; color: var(--text-dim); }
-
-    /* ==================== SCREEN 2: STYLE PICKER ==================== */
-    .seg-glass {
-      height: 38px;
-      border-radius: 999px;
-      padding: 4px;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 4px;
-      flex: none;
-    }
-    .seg-btn {
-      border: none;
-      border-radius: 999px;
-      background: transparent;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-dim);
-      cursor: pointer;
-      transition: background 0.18s, color 0.18s;
-    }
-    .seg-btn.on {
-      background: rgba(255, 255, 255, 0.22);
-      box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.65), 0 2px 8px rgba(0, 0, 0, 0.25);
-      color: #ffffff;
-    }
-
-    .style-grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 9px;
-    }
-    .s-card {
-      position: relative;
-      aspect-ratio: 9 / 12.2;
-      border-radius: 18px;
-      overflow: hidden;
-      border: 1.5px solid rgba(255, 255, 255, 0.14);
-      background: #0c101a;
-      cursor: pointer;
-      padding: 0;
-      transition: transform 0.14s, border-color 0.15s;
-    }
-    .s-card:active { transform: scale(0.96); }
-    .s-card img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .s-card .s-name {
-      position: absolute;
-      left: 5px;
-      right: 5px;
-      bottom: 5px;
-      padding: 4px 6px;
-      border-radius: 999px;
-      background: rgba(12, 16, 26, 0.68);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      font-size: 10.5px;
-      font-weight: 600;
-      text-align: center;
-      color: #ffffff;
-    }
-    .s-card .s-check {
-      position: absolute;
-      top: 6px;
-      right: 6px;
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      opacity: 0;
-      transform: scale(0.7);
-      transition: opacity 0.15s, transform 0.15s;
-    }
-    .s-card.on {
-      border-color: rgba(135, 215, 255, 0.9);
-      box-shadow: 0 0 0 1px rgba(92, 200, 255, 0.35), 0 10px 22px rgba(0, 0, 0, 0.45);
-    }
-    .s-card.on .s-check {
-      opacity: 1;
-      transform: scale(1);
-    }
-
-    /* ==================== SCREEN 3: LYRICS & FLOATING LIQUID GLASS MENU ==================== */
-    .floating-tool-menu {
-      height: 46px;
-      border-radius: 999px;
-      padding: 5px;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 4px;
-      flex: none;
-    }
-    .ft-btn {
-      border: none;
-      border-radius: 999px;
-      background: transparent;
-      color: var(--text-dim);
-      font-size: 12px;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      cursor: pointer;
-      transition: background 0.18s, color 0.18s;
-    }
-    .ft-btn.on {
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.1));
-      box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.7), 0 4px 12px rgba(0, 0, 0, 0.28);
-      color: #ffffff;
-    }
-
-    .l-pane { display: none; flex-direction: column; gap: 8px; }
-    .l-pane.active { display: flex; }
-
-    .glass-textarea {
-      width: 100%;
-      height: 150px;
-      border-radius: 20px;
-      padding: 12px 14px;
-      background: rgba(6, 9, 16, 0.46);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      font-size: 13px;
-      line-height: 1.55;
-      resize: none;
-      outline: none;
-    }
-    .glass-textarea:focus { border-color: var(--cyan); }
-    .glass-textarea::placeholder { color: var(--text-mute); }
-
-    .sides-list {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-    .side-chip {
-      border-radius: 16px;
-      padding: 9px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      cursor: pointer;
-      text-align: left;
-      font-size: 12px;
-      font-weight: 500;
-    }
-    .side-chip .who {
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 10.5px;
-      font-weight: 700;
-      flex: none;
-    }
-    .side-chip.me .who {
-      background: rgba(41, 151, 255, 0.38);
-      border: 1px solid rgba(130, 205, 255, 0.5);
-    }
-    .side-chip.them .who {
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.24);
-    }
-
-    .meta-row-glass {
-      border-radius: 18px;
-      padding: 10px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .meta-row-glass span {
-      font-size: 12.5px;
-      color: var(--text-dim);
-      font-weight: 500;
-    }
-    .glass-in-sm {
-      width: 162px;
-      height: 32px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      background: rgba(0, 0, 0, 0.3);
-      padding: 0 10px;
-      font-size: 12.5px;
-      font-weight: 600;
-      text-align: right;
-      outline: none;
-    }
-    .glass-in-sm:focus { border-color: var(--cyan); }
-    .glass-in-sm::placeholder { color: var(--text-mute); font-weight: 400; }
-
-    /* ==================== SCREEN 4: EXPORT / RENDER ==================== */
-    .qual-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-    .q-pill {
-      border-radius: 18px;
-      padding: 10px 12px;
-      text-align: left;
-      cursor: pointer;
-    }
-    .q-pill.on {
-      border-color: rgba(130, 212, 255, 0.72);
-      background: linear-gradient(135deg, rgba(45, 150, 255, 0.34), rgba(45, 150, 255, 0.1));
-    }
-    .q-pill b { display: block; font-size: 13px; font-weight: 600; }
-    .q-pill small { font-size: 11px; color: var(--text-dim); }
-
-    .pipe-glass {
-      border-radius: 22px;
-      padding: 14px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .pipe-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 12.5px;
-      font-weight: 600;
-    }
-    .pipe-head span:last-child { color: var(--cyan); }
-
-    .liquid-prog {
-      height: 8px;
-      border-radius: 999px;
-      background: rgba(0, 0, 0, 0.38);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      overflow: hidden;
-    }
-    .liquid-prog-fill {
-      height: 100%;
-      width: 0%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #38b6ff, #7cf5d4);
-      box-shadow: 0 0 14px rgba(92, 200, 255, 0.7);
-      transition: width 0.24s ease;
-    }
-
-    .cta-render {
-      height: 48px;
-      border-radius: 999px;
-      font-size: 14px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      cursor: pointer;
-      text-decoration: none;
-      transition: transform 0.14s, filter 0.15s, opacity 0.15s;
-    }
-    .cta-render:hover { filter: brightness(1.08); }
-    .cta-render:active { transform: scale(0.975); }
-    .cta-render:disabled { opacity: 0.45; cursor: not-allowed; filter: none; }
-
-    .dl-btn {
-      display: none;
-      height: 42px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      text-decoration: none;
-    }
-    .dl-btn.show { display: flex; }
-
-    /* ==================== FLOATING LIQUID GLASS BOTTOM DOCK ==================== */
-    .floating-dock-wrap {
-      position: absolute;
-      left: 16px;
-      right: 16px;
-      bottom: 14px;
-      z-index: 20;
-      pointer-events: none;
-    }
-    .floating-dock {
-      pointer-events: auto;
-      height: 64px;
-      border-radius: 999px;
-      padding: 6px;
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      align-items: center;
-      position: relative;
-    }
-    .dock-pill {
-      position: absolute;
-      top: 6px;
-      bottom: 6px;
-      left: 6px;
-      width: calc((100% - 12px) / 5);
-      border-radius: 999px;
-      background: linear-gradient(
-        135deg,
-        rgba(255, 255, 255, 0.34) 0%,
-        rgba(255, 255, 255, 0.12) 60%,
-        rgba(255, 255, 255, 0.22) 100%
-      );
-      box-shadow:
-        inset 0 1px 0.5px rgba(255, 255, 255, 0.8),
-        inset 0 -1px 0.5px rgba(255, 255, 255, 0.22),
-        0 4px 14px rgba(0, 0, 0, 0.28);
-      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-      pointer-events: none;
-    }
-    .dock-tab {
-      position: relative;
-      z-index: 2;
-      height: 100%;
-      border: none;
-      background: transparent;
-      color: var(--text-dim);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      cursor: pointer;
-      transition: color 0.18s, transform 0.14s;
-    }
-    .dock-tab:active { transform: scale(0.92); }
-    .dock-tab span {
-      font-size: 10px;
-      font-weight: 600;
-      letter-spacing: 0.01em;
-    }
-    .dock-tab.on { color: #ffffff; }
-  </style>
+  /* Narrow pane (browser preview): stage on top, panels below in one scroll. */
+  @media (max-width:1090px){
+    main{grid-template-columns:1fr;height:auto;overflow:auto}
+    aside,section{overflow:visible}
+    #left,#right{border:0;border-top:1px solid var(--line);padding:12px}
+    #center{order:1;position:sticky;top:0;z-index:2;background:#090b10}
+    #right{order:2}
+    #left{order:3}
+    #stage{height:min(52vh,430px)}
+    #lines{max-height:none}
+  }
+</style>
 </head>
 <body>
-  <div class="phone" id="phone">
-    <div class="ambient-mesh">
-      <div class="orb o1"></div>
-      <div class="orb o2"></div>
-      <div class="orb o3"></div>
-    </div>
+<header>
+  <h1>LYRIC <b>STUDIO</b></h1>
+  <span class="muted tiny">core 0.2</span>
+  <span class="muted tiny">render lewat Remotion</span>
+  <span id="status">siap</span>
+</header>
 
-    <div id="glassToast" class="lg glass-toast">Ready</div>
+<main>
+  <aside id="left">
+    <h2>Project</h2>
+    <div id="projects"></div>
+
+    <h2>Impor</h2>
+    <input id="ytUrl" placeholder="https://youtube.com/watch?v=..." />
+    <div class="row" style="margin-top:6px">
+      <button id="btnYt">Ambil YouTube</button>
+      <button id="btnFile">Pilih file audio…</button>
+    </div>
+    <input id="fileInput" type="file" accept="audio/*,video/mp4" hidden />
+
+    <h2>Potong klip</h2>
+    <canvas id="wave" width="560" height="108"></canvas>
+    <div class="row" style="margin-top:6px">
+      <button id="btnListen">▶ Dengar klip</button>
+      <span class="muted tiny" id="listenTime" style="align-self:center;min-width:52px;text-align:right">0:00.0</span>
+    </div>
     <audio id="trimAudio" preload="auto"></audio>
-    <audio id="stageAudio" preload="auto"></audio>
-
-    <div class="screens">
-      <!-- ==================== 0. HOME ==================== -->
-      <section class="screen active" data-step="0">
-        <div class="top-float">
-          <div class="lg top-capsule">Lyric Studio</div>
-          <button class="lg lg-btn" data-go="1" type="button" title="Audio Trim">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
-          </button>
-        </div>
-
-        <div class="home-body">
-          <div class="lg hero-yt-card">
-            <span class="card-kicker">YouTube Link</span>
-            <div class="yt-pill">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="#ff4d5a" style="flex:none">
-                <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z"/>
-              </svg>
-              <input id="ytUrl" type="url" value="" placeholder="Paste YouTube URL..." spellcheck="false" autocomplete="off" />
-              <button id="btnClearUrl" class="btn-clear-url" type="button" aria-label="Clear URL">×</button>
-              <button id="btnFetch" class="lg-blue btn-fetch-pill" type="button">Fetch</button>
-            </div>
-          </div>
-
-          <div id="sessionBlock" style="display:none;flex-direction:column;gap:10px;">
-            <div class="sec-head">
-              <h3>Projects</h3>
-              <span id="sessionCount" class="num">0</span>
-            </div>
-            <div id="sessionList" class="session-list"></div>
-          </div>
-
-          <div class="sec-head">
-            <h3>Templates</h3>
-            <span>Styles</span>
-          </div>
-
-          <div id="templateGrid" class="template-grid"></div>
-        </div>
-      </section>
-
-      <!-- ==================== 1. AUDIO & TRIM ==================== -->
-      <section class="screen" data-step="1">
-        <div class="top-float">
-          <button class="lg lg-btn" data-go="0" type="button" aria-label="Back">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-          </button>
-          <div id="trimTopLabel" class="lg top-capsule">Trim Audio</div>
-          <button id="btnConfirmTrim" class="lg-blue lg-btn" type="button" aria-label="Confirm Trim" disabled>
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
-          </button>
-        </div>
-
-        <div class="deck">
-          <div id="audioEmptyState" class="lg empty-glass">
-            <h3>No Audio Loaded</h3>
-            <p>Paste a YouTube link on Home to fetch audio, inspect the full waveform, and cut any segment.</p>
-            <button class="lg-blue empty-cta" data-go="0" type="button">Paste YouTube Link</button>
-          </div>
-
-          <div id="audioEditorWrap" style="display:none;flex-direction:column;gap:11px;">
-            <div class="lg song-banner">
-              <div class="song-banner-info">
-                <h2 id="trTitle">Untitled</h2>
-                <p id="trArtist">Unknown Artist</p>
-              </div>
-              <span id="trDurBadge" class="lg-blue dur-capsule num">0.0s</span>
-            </div>
-
-            <div class="lg wave-glass-card">
-              <div class="audio-time-row">
-                <span id="playClock" class="play-clock num">00:00.0</span>
-                <span class="card-kicker">Cut & Trim</span>
-                <span id="totalClock" class="tot-clock num">00:00.0</span>
-              </div>
-
-              <div id="waveStage" class="wave-stage">
-                <canvas id="waveCanvas"></canvas>
-                <div id="wDimL" class="w-dim l"></div>
-                <div id="wDimR" class="w-dim r"></div>
-                <div id="wFrame" class="w-frame" title="Drag to move cut window"></div>
-                <div id="wHead" class="w-head"></div>
-                <div id="wGripL" class="w-grip" title="Drag start"></div>
-                <div id="wGripR" class="w-grip" title="Drag end"></div>
-              </div>
-
-              <div class="audio-transport">
-                <button id="btnLoopMode" class="t-pill-btn on" type="button" title="Toggle loop inside cut">Loop Cut</button>
-                <div class="transport-mid">
-                  <button id="btnSkipBack" class="t-pill-btn num" type="button">−5s</button>
-                  <button id="btnWavePlay" class="lg-blue lg-btn" style="width:38px;height:38px;" type="button" aria-label="Play audio">
-                    <svg id="wavePlayIco" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l15 8-15 8V4z"/></svg>
-                  </button>
-                  <button id="btnSkipFwd" class="t-pill-btn num" type="button">+5s</button>
-                </div>
-                <div class="vol-row">
-                  <button id="btnAudioMute" class="scrub-mute" type="button" aria-label="Mute audio"></button>
-                  <input id="audioVol" class="glass-slider" type="range" min="0" max="100" value="90" style="width:52px;" />
-                </div>
-              </div>
-
-              <div class="mark-row">
-                <button id="btnMarkStart" class="lg mark-btn" type="button">Set Start Here</button>
-                <button id="btnMarkEnd" class="lg mark-btn" type="button">Set End Here</button>
-              </div>
-
-              <div class="trim-bar-row">
-                <div class="time-group">
-                  <button class="nudge-btn" data-nudge="s,-0.1" type="button">−</button>
-                  <input id="inStart" class="time-field num" type="text" value="00:00.0" />
-                  <button class="nudge-btn" data-nudge="s,0.1" type="button">+</button>
-                </div>
-                <div class="time-group">
-                  <button class="nudge-btn" data-nudge="e,-0.1" type="button">−</button>
-                  <input id="inEnd" class="time-field num" type="text" value="00:20.0" />
-                  <button class="nudge-btn" data-nudge="e,0.1" type="button">+</button>
-                </div>
-              </div>
-            </div>
-
-            <div id="lenPresets" class="preset-pills">
-              <button class="lg preset-glass" data-len="15" type="button"><b>Short</b><small class="num">15s</small></button>
-              <button class="lg preset-glass on" data-len="20" type="button"><b>Standard</b><small class="num">20s</small></button>
-              <button class="lg preset-glass" data-len="30" type="button"><b>Extended</b><small class="num">30s</small></button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ==================== 2. STYLE ==================== -->
-      <section class="screen" data-step="2">
-        <div style="height:12px;flex:none;"></div>
-        <div class="hero-stage">
-          <video class="shared-video" loop playsinline></video>
-          <img class="hero-still" alt="Rendered frame preview" />
-          <div class="stage-overlay-top">
-            <button class="lg lg-btn" data-go="1" type="button" aria-label="Back">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-            </button>
-            <div id="stylePillTop" class="lg top-capsule num" style="height:34px;font-size:12px;">iMessage</div>
-            <button class="lg-blue lg-btn" data-go="3" type="button" aria-label="Next">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
-            </button>
-          </div>
-
-          <span class="lg stage-badge-left js-stage-mode">Template</span>
-          <button class="lg lg-btn stage-snap-btn js-snap" type="button" title="Render Frame Preview at Current Time">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-          </button>
-
-          <div class="lg stage-scrub-glass">
-            <button class="scrub-play js-vplay" type="button">▶</button>
-            <span class="scrub-clock num js-vcur">00:00</span>
-            <input class="glass-slider js-vscrub" type="range" min="0" max="1000" value="0" />
-            <span class="scrub-clock dim num js-vdur">00:00</span>
-            <button class="scrub-mute js-vmute" type="button" aria-label="Mute"></button>
-          </div>
-        </div>
-
-        <div class="deck">
-          <div class="lg seg-glass">
-            <button class="seg-btn on" data-cat="all" type="button">All</button>
-            <button class="seg-btn" data-cat="scene" type="button">Scene</button>
-            <button class="seg-btn" data-cat="ide" type="button">3D IDE</button>
-          </div>
-
-          <div id="styleGrid" class="style-grid-3"></div>
-        </div>
-      </section>
-
-      <!-- ==================== 3. LYRICS & SYNC ==================== -->
-      <section class="screen" data-step="3">
-        <div style="height:12px;flex:none;"></div>
-        <div class="hero-stage">
-          <video class="shared-video" loop playsinline></video>
-          <img class="hero-still" alt="Rendered frame preview" />
-          <div class="stage-overlay-top">
-            <button class="lg lg-btn" data-go="2" type="button" aria-label="Back">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-            </button>
-            <div class="lg top-capsule" style="height:34px;font-size:12px;">Lyrics</div>
-            <button class="lg-blue lg-btn" data-go="4" type="button" aria-label="Next">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
-            </button>
-          </div>
-
-          <span class="lg stage-badge-left js-stage-mode">Template</span>
-          <button class="lg lg-btn stage-snap-btn js-snap" type="button" title="Render Frame Preview at Current Time">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-          </button>
-
-          <div class="lg stage-scrub-glass">
-            <button class="scrub-play js-vplay" type="button">▶</button>
-            <span class="scrub-clock num js-vcur">00:00</span>
-            <input class="glass-slider js-vscrub" type="range" min="0" max="1000" value="0" />
-            <span class="scrub-clock dim num js-vdur">00:00</span>
-            <button class="scrub-mute js-vmute" type="button" aria-label="Mute"></button>
-          </div>
-        </div>
-
-        <div class="deck">
-          <div class="lg floating-tool-menu">
-            <button class="ft-btn on" data-ltab="sides" type="button">Sides</button>
-            <button class="ft-btn" data-ltab="text" type="button">Text</button>
-            <button class="ft-btn" data-ltab="meta" type="button">Header</button>
-            <button class="ft-btn" data-ltab="audit" type="button">Sync</button>
-          </div>
-
-          <div id="paneSides" class="l-pane active">
-            <div id="sidesList" class="sides-list"></div>
-          </div>
-
-          <div id="paneText" class="l-pane">
-            <textarea id="lyricsText" class="glass-textarea" placeholder="Lyrics appear automatically after Trim & Sync, or type your own lines here..."></textarea>
-          </div>
-
-          <div id="paneMeta" class="l-pane">
-            <div class="lg meta-row-glass">
-              <span>Song Title</span>
-              <input id="titleField" class="glass-in-sm" type="text" value="" placeholder="Song title" />
-            </div>
-            <div class="lg meta-row-glass">
-              <span>Artist</span>
-              <input id="artistField" class="glass-in-sm" type="text" value="" placeholder="Artist name" />
-            </div>
-            <div class="lg meta-row-glass">
-              <span>Chat Contact</span>
-              <input id="contactField" class="glass-in-sm" type="text" value="" placeholder="Contact name" />
-            </div>
-            <div class="lg meta-row-glass">
-              <span>Global Offset</span>
-              <input id="offsetField" class="glass-in-sm num" type="text" value="0.00s" />
-            </div>
-          </div>
-
-          <div id="paneAudit" class="l-pane">
-            <div class="lg meta-row-glass">
-              <div>
-                <b style="font-size:13px;display:block;">Whisper Word Sync</b>
-                <span id="driftLabel" class="num" style="font-size:11.5px;">Not synced yet</span>
-              </div>
-              <span id="syncBadge" class="lg dur-capsule num">IDLE</span>
-            </div>
-            <button id="btnResync" class="lg cta-render" style="height:40px;font-size:12.5px;" type="button" disabled>Sync Lyrics Now</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- ==================== 4. EXPORT / RENDER ==================== -->
-      <section class="screen" data-step="4">
-        <div style="height:12px;flex:none;"></div>
-        <div class="hero-stage">
-          <video class="shared-video" loop playsinline></video>
-          <img class="hero-still" alt="Rendered frame preview" />
-          <div class="stage-overlay-top">
-            <button class="lg lg-btn" data-go="3" type="button" aria-label="Back">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-            </button>
-            <div id="exportPill" class="lg top-capsule" style="height:34px;font-size:12px;">Export</div>
-            <span style="width:42px;"></span>
-          </div>
-
-          <span class="lg stage-badge-left js-stage-mode">Template</span>
-
-          <div class="lg stage-scrub-glass">
-            <button class="scrub-play js-vplay" type="button">▶</button>
-            <span class="scrub-clock num js-vcur">00:00</span>
-            <input class="glass-slider js-vscrub" type="range" min="0" max="1000" value="0" />
-            <span class="scrub-clock dim num js-vdur">00:00</span>
-            <button class="scrub-mute js-vmute" type="button" aria-label="Mute"></button>
-          </div>
-        </div>
-
-        <div class="deck">
-          <div class="qual-row">
-            <button class="lg q-pill on" data-q="full" type="button">
-              <b>1080p HD</b>
-              <small class="num">60 fps</small>
-            </button>
-            <button class="lg q-pill" data-q="draft" type="button">
-              <b>540p Draft</b>
-              <small class="num">30 fps</small>
-            </button>
-          </div>
-
-          <div class="lg pipe-glass">
-            <div class="pipe-head">
-              <span id="pipeStage">Load Audio First</span>
-              <span id="pipePct" class="num">0%</span>
-            </div>
-            <div class="liquid-prog">
-              <div id="renderBar" class="liquid-prog-fill" style="width:0%;"></div>
-            </div>
-          </div>
-
-          <button id="btnRender" class="lg-blue cta-render" type="button" disabled>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            <span id="renderBtnText" class="num">Render MP4</span>
-          </button>
-
-          <a id="btnDownload" class="lg dl-btn" href="#" download>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-            <span>Download MP4</span>
-          </a>
-        </div>
-      </section>
+    <div class="row" style="margin-top:6px">
+      <div><label class="f">Mulai (s)</label><input id="trimStart" type="number" step="0.1" min="0" /></div>
+      <div><label class="f">Selesai (s)</label><input id="trimEnd" type="number" step="0.1" min="0" /></div>
     </div>
-
-    <!-- ==================== FLOATING LIQUID GLASS BOTTOM NAV CAPSULE ==================== -->
-    <div class="floating-dock-wrap">
-      <nav class="lg floating-dock" aria-label="Editor navigation">
-        <div id="dockPill" class="dock-pill"></div>
-        <button class="dock-tab on" data-go="0" type="button">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
-          <span>Home</span>
-        </button>
-        <button class="dock-tab" data-go="1" type="button">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-          <span>Audio</span>
-        </button>
-        <button class="dock-tab" data-go="2" type="button">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.8"/><rect x="14" y="3" width="7" height="7" rx="1.8"/><rect x="3" y="14" width="7" height="7" rx="1.8"/><rect x="14" y="14" width="7" height="7" rx="1.8"/></svg>
-          <span>Style</span>
-        </button>
-        <button class="dock-tab" data-go="3" type="button">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h12M4 17h9"/></svg>
-          <span>Lyrics</span>
-        </button>
-        <button class="dock-tab" data-go="4" type="button">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none"/></svg>
-          <span>Export</span>
-        </button>
-      </nav>
+    <div class="row" style="margin-top:6px">
+      <button id="btnTrim">Terapkan potongan</button>
     </div>
-  </div>
+    <p class="hint" id="trimInfo">—</p>
+  </aside>
 
-  <script>
-    const STYLES = [
-      { id: 'imessage', name: 'iMessage', group: 'scene', tag: 'Chat UI' },
-      { id: 'linecrt',  name: 'Line CRT', group: 'ide',   tag: '3D IDE' },
-      { id: 'crt',      name: 'CRT',      group: 'ide',   tag: 'Retro' },
-      { id: 'term',     name: 'Term',     group: 'scene', tag: 'Terminal' },
-      { id: 'chat',     name: 'Chat',     group: 'scene', tag: 'Bubble' },
-      { id: 'flattype', name: 'FlatType', group: 'scene', tag: 'Kinetic' },
-      { id: 'base',     name: 'IDE Base', group: 'ide',   tag: '3D IDE' },
-      { id: 'line',     name: 'Line',     group: 'ide',   tag: 'Minimal' },
-      { id: 'halo',     name: 'Halo',     group: 'ide',   tag: 'Glow' },
-      { id: 'diff',     name: 'Git Diff', group: 'ide',   tag: 'Code' },
-      { id: 'tui',      name: 'TUI',      group: 'ide',   tag: 'Panel' },
-      { id: 'tuiline',  name: 'TUI Line', group: 'ide',   tag: 'Panel' },
-      { id: 'mono',     name: 'Mono',     group: 'ide',   tag: 'Clean' },
-      { id: 'flat',     name: 'Flat',     group: 'ide',   tag: 'Clean' },
-    ];
+  <section id="center">
+    <div id="stage">
+      <video id="video" controls playsinline preload="auto"></video>
+      <div class="empty" id="stageEmpty">Belum ada hasil render.<br />Susun lirik, lalu tekan “Render preview”.</div>
+    </div>
+    <div id="transport">
+      <button id="btnPlay">Putar</button>
+      <input id="scrub" type="range" min="0" max="1" step="0.01" value="0" />
+      <span id="clock">0:00 / 0:00</span>
+    </div>
+    <div class="row" style="width:100%;max-width:640px">
+      <button id="btnLive" title="Scrub real-time di Remotion Studio (komposisi yang sama dengan export)">Preview live</button>
+      <button id="btnDraft" class="primary">Render preview (540p)</button>
+      <button id="btnFast">Export cepat (1080p)</button>
+      <button id="btnHd">Export HD (1080p)</button>
+    </div>
+    <div id="tapbar">
+      <b>Tap-to-sync</b><span id="tapCount">baris 0 dari 0</span>
+      <span class="muted">tekan <kbd>Space</kbd> tiap baris mulai dinyanyikan</span>
+      <button id="btnTapStop">Selesai</button>
+      <button id="btnTapCancel" class="danger">Batal</button>
+    </div>
+  </section>
 
-    const ICON_MUTED = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M22 9l-6 6M16 9l6 6"/></svg>';
-    const ICON_SOUND = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9.5 9.5 0 0 1 0 14"/></svg>';
+  <aside id="right">
+    <h2>Metadata</h2>
+    <div class="row"><div><label class="f">Judul</label><input id="title" /></div><div><label class="f">Artis</label><input id="artist" /></div></div>
+    <div class="row" style="margin-top:6px">
+      <div><label class="f">Style</label><select id="style"><option value="base">base</option><option value="imessage">imessage</option><option value="pixeldrive">pixeldrive</option></select></div>
+      <div><label class="f">Kontak (imessage)</label><input id="contact" /></div>
+    </div>
+    <div class="row" style="margin-top:6px"><button id="btnMeta">Simpan metadata</button></div>
 
-    // Clean empty initial state (zero preloaded songs or dummy lyrics!)
-    const state = {
-      jobId: null,
-      step: 0,
-      cat: 'all',
-      style: 'imessage',
-      quality: 'full',
-      title: '',
-      artist: '',
-      contact: '',
-      offsetSec: 0.0,
-      totalSec: 0,
-      startSec: 0,
-      endSec: 0,
-      playSec: 0,
-      loopCut: true,
-      audioVolume: 0.9,
-      audioMuted: false,
-      maxDriftSec: null,
-      peaks: [],
-      rawAudioUrl: null,
-      trimAudioUrl: null,
-      renderedVideoUrl: null,
-      renderedVideoStyle: null,
-      stillPreviewUrl: null,
-      needsTrimSync: false,
-      wavePlaying: false,
-      stageMuted: false,
-      stageScrubbing: false,
-      stageTimeSec: 0,
-      rendering: false,
-      sse: null,
-      lines: [],
-      sessionJobs: [],
-    };
+    <h2>Lirik</h2>
+    <textarea id="bulk" rows="5" placeholder="Satu baris per baris lirik. Baris kosong diabaikan."></textarea>
+    <div class="row" style="margin-top:6px">
+      <button id="btnBulk">Pakai teks (bagi rata)</button>
+    </div>
+    <p class="hint">Tanpa timing, baris dibagi rata sepanjang klip. Rapikan lewat tap-to-sync, LRCLIB, atau Whisper.</p>
 
-    const toastEl = document.getElementById('glassToast');
-    let toastTimer = null;
-    function showToast(msg) {
-      toastEl.textContent = msg;
-      toastEl.classList.add('show');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+    <div id="lines"></div>
+
+    <h2>Sync</h2>
+    <div class="row">
+      <button id="btnTap">Tap-to-sync</button>
+      <button id="btnLrcSearch">Cari di LRCLIB</button>
+    </div>
+    <div class="row" style="margin-top:6px">
+      <button id="btnWhisper">Whisper base (EN/ID)</button>
+    </div>
+    <div id="hits"></div>
+
+    <h2>Hasil render</h2>
+    <div id="exports"></div>
+  </aside>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const state = { project: null, payload: null, tap: null };
+
+function setStatus(text, kind = '') {
+  const el = $('status');
+  el.textContent = text;
+  el.className = kind;
+}
+
+async function api(path, opts = {}) {
+  const res = await fetch(path, opts);
+  const text = await res.text();
+  let body = null;
+  try { body = text ? JSON.parse(text) : null; } catch { body = { error: text }; }
+  if (!res.ok) throw new Error((body && (body.error || body.message)) || res.statusText);
+  return body;
+}
+
+const post = (path, data) => api(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data || {}) });
+const put = (path, data) => api(path, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data || {}) });
+const get = (path) => api(path);
+
+const mmss = (s) => {
+  if (!isFinite(s)) s = 0;
+  const m = Math.floor(s / 60);
+  const r = Math.round((s % 60) * 10) / 10;
+  return `${m}:${r.toFixed(1).padStart(4, '0')}`;
+};
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/* ---------- projects ---------- */
+async function loadProjects() {
+  const items = await get('/api/projects');
+  const box = $('projects');
+  box.innerHTML = items.length ? '' : '<p class="hint">Belum ada project.</p>';
+  for (const p of items) {
+    const b = document.createElement('button');
+    if (state.project && state.project.id === p.id) b.className = 'on';
+    b.innerHTML = `<span class="t">${esc(p.title)}</span><span class="s">${esc(p.artist)}</span><span class="s">${p.style}, ${mmss(p.durationSec)}, ${p.lineCount} baris</span>`;
+    b.onclick = () => selectProject(p.id);
+    box.appendChild(b);
+  }
+  return items;
+}
+
+async function selectProject(id) {
+  const data = await get(`/api/projects/${id}`);
+  applyProject(data);
+  await loadProjects();
+}
+
+function applyProject(data) {
+  state.project = data.project;
+  state.payload = data.payload;
+  const p = data.project;
+  $('title').value = p.title;
+  $('artist').value = p.artist;
+  $('style').value = ['base', 'imessage', 'pixeldrive'].includes(p.style) ? p.style : 'base';
+  $('contact').value = p.contact || '';
+  $('trimStart').value = p.startSec.toFixed(1);
+  $('trimEnd').value = p.endSec.toFixed(1);
+  $('trimInfo').textContent = `${p.durationSec.toFixed(2)}s klip, total ${p.totalSec.toFixed(1)}s, ${p.rev} revisi`;
+  $('bulk').value = p.lines.map((l) => l.text).join('\n');
+  const a = $('trimAudio');
+  if (a.getAttribute('src') !== p.trimAudioUrl) a.src = p.trimAudioUrl;
+  $('listenTime').textContent = '0:00.0';
+  drawWave(p.trimPeaks.length ? p.trimPeaks : p.peaks);
+  renderLines();
+  renderExports();
+  const last = p.exports[0];
+  if (last) setVideo(last.url);
+  else { $('video').removeAttribute('src'); $('stageEmpty').style.display = 'grid'; }
+  setStatus('project dimuat');
+}
+
+async function refreshProject() {
+  if (!state.project) return;
+  const data = await get(`/api/projects/${state.project.id}`);
+  applyProject(data);
+}
+
+/* ---------- waveform ---------- */
+function drawWave(peaks) {
+  const c = $('wave');
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, c.width, c.height);
+  ctx.fillStyle = '#0e1118';
+  ctx.fillRect(0, 0, c.width, c.height);
+  if (!peaks || !peaks.length) return;
+  const mid = c.height / 2;
+  const step = c.width / peaks.length;
+  ctx.fillStyle = '#2b6a8c';
+  for (let i = 0; i < peaks.length; i++) {
+    const h = Math.max(1, Math.min(1, Math.abs(peaks[i])) * mid * 1.9);
+    ctx.fillRect(Math.floor(i * step), mid - h, Math.max(1, step - 1), h * 2);
+  }
+}
+
+/* ---------- listen (trimmed audio) ---------- */
+const trimAudio = $('trimAudio');
+trimAudio.addEventListener('timeupdate', () => {
+  $('listenTime').textContent = mmss(trimAudio.currentTime);
+});
+trimAudio.addEventListener('pause', () => ($('btnListen').textContent = '▶ Dengar klip'));
+trimAudio.addEventListener('played', () => ($('btnListen').textContent = '❚❚ Jeda'));
+$('btnListen').onclick = () => {
+  if (!trimAudio.src) return;
+  if (trimAudio.paused) { v.pause(); trimAudio.play(); } else trimAudio.pause();
+};
+$('wave').addEventListener('click', (e) => {
+  if (!trimAudio.duration) return;
+  const r = e.currentTarget.getBoundingClientRect();
+  trimAudio.currentTime = trimAudio.duration * ((e.clientX - r.left) / r.width);
+});
+
+/* ---------- lines ---------- */
+function renderLines() {
+  const box = $('lines');
+  box.innerHTML = '';
+  if (!state.project) return;
+  state.project.lines.forEach((l, i) => {
+    const div = document.createElement('div');
+    div.className = 'ln';
+    div.innerHTML = `
+      <input type="text" value="${esc(l.text)}" data-i="${i}" data-k="text" />
+      <input class="num" type="number" step="0.01" value="${l.startSec ?? ''}" placeholder="start" data-i="${i}" data-k="startSec" />
+      <input class="num" type="number" step="0.01" value="${l.endSec ?? ''}" placeholder="end" data-i="${i}" data-k="endSec" />
+      <div class="tools">
+        <button data-i="${i}" data-nudge="-0.05">−</button>
+        <button data-i="${i}" data-nudge="0.05">+</button>
+        <button data-i="${i}" data-nudge="del" class="danger">×</button>
+      </div>`;
+    box.appendChild(div);
+  });
+}
+
+function collectLines() {
+  // Reads the DOM back into the project so edits survive re-render of the list.
+  const inputs = $('lines').querySelectorAll('input');
+  inputs.forEach((inp) => {
+    if (!inp.dataset.k) return;
+    const l = state.project.lines[+inp.dataset.i];
+    if (!l) return;
+    if (inp.dataset.k === 'text') l.text = inp.value;
+    else {
+      const v = inp.value.trim();
+      l[inp.dataset.k] = v === '' ? null : Number(v);
     }
+  });
+  return state.project.lines;
+}
 
-    // ---- Pointer Specular Glint on Liquid Glass surfaces ----
-    document.getElementById('phone').addEventListener('pointermove', (e) => {
-      document.querySelectorAll('.lg').forEach((el) => {
-        const r = el.getBoundingClientRect();
-        if (e.clientY >= r.top - 40 && e.clientY <= r.bottom + 40) {
-          el.style.setProperty('--mx', `${((e.clientX - r.left) / r.width) * 100}%`);
-          el.style.setProperty('--my', `${((e.clientY - r.top) / r.height) * 100}%`);
-        }
-      });
+$('lines').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  collectLines();
+  const i = +b.dataset.i;
+  const lines = state.project.lines;
+  if (b.dataset.nudge === 'del') lines.splice(i, 1);
+  else {
+    const d = Number(b.dataset.nudge);
+    const l = lines[i];
+    if (!l) return;
+    l.startSec = Math.max(0, round3((l.startSec ?? 0) + d));
+    l.endSec = Math.max(l.startSec + 0.05, round3((l.endSec ?? (l.startSec + 0.4)) + d));
+  }
+  renderLines();
+  saveLines();
+});
+
+const round3 = (n) => Math.round(n * 1000) / 1000;
+
+async function saveLines() {
+  if (!state.project) return;
+  const lines = collectLines().map((l) => ({
+    id: l.id, text: l.text, them: !!l.them,
+    startSec: l.startSec ?? null, endSec: l.endSec ?? null,
+    spacerBefore: !!l.spacerBefore, tabsOverride: l.tabsOverride ?? null,
+    words: l.words || [],
+  }));
+  const data = await put(`/api/projects/${state.project.id}`, { lines });
+  state.project = data.project;
+  state.payload = data.payload;
+  setStatus('lirik tersimpan');
+  renderLines();
+  renderExports();
+}
+
+/* ---------- render ---------- */
+let renderTimer = null;
+async function render(preset) {
+  if (!state.project) return setStatus('pilih project dulu', 'err');
+  const buttons = ['btnDraft', 'btnHd', 'btnFast'];
+  buttons.forEach((id) => ($(id).disabled = true));
+  const t0 = Date.now();
+  setStatus(`render ${preset}… 0:00`, 'busy');
+  renderTimer = setInterval(() => {
+    const s = Math.floor((Date.now() - t0) / 1000);
+    setStatus(`render ${preset}… ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`, 'busy');
+  }, 1000);
+  try {
+    const rec = await post(`/api/projects/${state.project.id}/render`, { preset });
+    setVideo(rec.url);
+    await refreshProject();
+    setStatus(`selesai ${rec.width}×${rec.height} dalam ${mmss((Date.now() - t0) / 1000)}`, '');
+  } catch (err) {
+    setStatus(err.message.split('\n')[0], 'err');
+    alert(err.message);
+  } finally {
+    clearInterval(renderTimer);
+    buttons.forEach((id) => ($(id).disabled = false));
+  }
+}
+
+function setVideo(url) {
+  const v = $('video');
+  v.src = url + (url.includes('?') ? '&' : '?') + 't=' + Date.now();
+  $('stageEmpty').style.display = 'none';
+}
+
+/* ---------- video transport ---------- */
+const v = $('video');
+v.addEventListener('loadedmetadata', () => {
+  $('scrub').max = v.duration || 1;
+  updateClock();
+});
+v.addEventListener('timeupdate', () => updateClock());
+$('scrub').addEventListener('input', () => { if (v.duration) v.currentTime = Number($('scrub').value); });
+$('btnPlay').onclick = () => (v.paused ? v.play() : v.pause());
+v.addEventListener('play', () => ($('btnPlay').textContent = 'Jeda'));
+v.addEventListener('pause', () => ($('btnPlay').textContent = 'Putar'));
+function updateClock() {
+  $('scrub').value = v.currentTime || 0;
+  $('clock').textContent = `${mmss(v.currentTime)} dari ${mmss(v.duration)}`;
+}
+
+/* ---------- tap to sync ---------- */
+$('btnTap').onclick = () => {
+  if (!state.project || !state.project.lines.length) return;
+  state.tap = { starts: [], total: state.project.lines.length };
+  $('tapbar').classList.add('on');
+  $('tapCount').textContent = `baris 0 dari ${state.tap.total}`;
+  v.pause();
+  trimAudio.currentTime = 0;
+  trimAudio.play();
+  setStatus('tap-to-sync: Space tiap baris', 'busy');
+};
+$('btnTapCancel').onclick = () => {
+  state.tap = null;
+  $('tapbar').classList.remove('on');
+  trimAudio.pause();
+  setStatus('tap dibatalkan');
+};
+$('btnTapStop').onclick = async () => {
+  if (!state.tap) return;
+  const starts = state.tap.starts.slice();
+  state.tap = null;
+  $('tapbar').classList.remove('on');
+  trimAudio.pause();
+  if (starts.length < 2) return setStatus('minimal 2 tap', 'err');
+  try {
+    await post(`/api/projects/${state.project.id}/tap-sync`, { starts });
+    await refreshProject();
+    setStatus(`${starts.length} baris disinkronkan`);
+  } catch (err) { setStatus(err.message, 'err'); }
+};
+document.addEventListener('keydown', (e) => {
+  if (!state.tap) return;
+  if (e.code !== 'Space' || e.target.matches('input,textarea,select')) return;
+  e.preventDefault();
+  if (state.tap.starts.length >= state.tap.total) return;
+  state.tap.starts.push(Math.round(trimAudio.currentTime * 1000) / 1000);
+  $('tapCount').textContent = `baris ${state.tap.starts.length} dari ${state.tap.total}`;
+});
+
+/* ---------- import / trim / meta ---------- */
+$('btnYt').onclick = async () => {
+  const url = $('ytUrl').value.trim();
+  if (!url) return;
+  setStatus('mengunduh audio…', 'busy');
+  try {
+    const data = await post('/api/projects/import-youtube', { url, style: $('style').value });
+    applyProject(data);
+    await loadProjects();
+    setStatus('impor selesai');
+  } catch (err) { setStatus(err.message, 'err'); }
+};
+
+$('btnFile').onclick = () => $('fileInput').click();
+$('fileInput').onchange = async () => {
+  const f = $('fileInput').files[0];
+  if (!f) return;
+  const fd = new FormData();
+  fd.append('file', f);
+  fd.append('style', $('style').value);
+  setStatus('mengunggah…', 'busy');
+  try {
+    const res = await fetch('/api/projects/import-upload', { method: 'POST', body: fd });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'upload gagal');
+    applyProject(data);
+    await loadProjects();
+    setStatus('impor selesai');
+  } catch (err) { setStatus(err.message, 'err'); }
+  $('fileInput').value = '';
+};
+
+$('btnTrim').onclick = async () => {
+  if (!state.project) return;
+  setStatus('memotong audio…', 'busy');
+  try {
+    const data = await post(`/api/projects/${state.project.id}/trim`, {
+      startSec: Number($('trimStart').value),
+      endSec: Number($('trimEnd').value),
     });
+    applyProject(data);
+    await loadProjects();
+    setStatus('potongan disimpan');
+  } catch (err) { setStatus(err.message, 'err'); }
+};
 
-    // ---- Audio Elements & Helpers ----
-    const trimAudio = document.getElementById('trimAudio');
-    const stageAudio = document.getElementById('stageAudio');
-    trimAudio.volume = state.audioVolume;
-    stageAudio.volume = state.audioVolume;
-
-    function fmtDec(sec) {
-      const s = Math.max(0, Number(sec) || 0);
-      const m = Math.floor(s / 60);
-      const r = (s % 60).toFixed(1).padStart(4, '0');
-      return `${String(m).padStart(2, '0')}:${r}`;
-    }
-
-    function fmtClock(sec) {
-      const s = Math.max(0, Number(sec) || 0);
-      const m = Math.floor(s / 60);
-      const r = Math.floor(s % 60);
-      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
-    }
-
-    function parseTime(str) {
-      const m = str.trim().match(/^(?:(\d+):)?(\d+(?:\.\d+)?)$/);
-      if (!m) return null;
-      return (m[1] ? Number(m[1]) * 60 : 0) + Number(m[2]);
-    }
-
-    function stopTrimAudio() {
-      state.wavePlaying = false;
-      trimAudio.pause();
-      document.getElementById('wavePlayIco').innerHTML = '<path d="M6 4l15 8-15 8V4z"/>';
-    }
-
-    function stopStageAudio() {
-      stageAudio.pause();
-    }
-
-    // ---- Navigation ----
-    const screens = [...document.querySelectorAll('.screen')];
-    const dockTabs = [...document.querySelectorAll('.dock-tab')];
-    const dockPill = document.getElementById('dockPill');
-
-    function goStep(idx) {
-      state.step = Math.max(0, Math.min(4, idx));
-      if (state.step !== 1) stopTrimAudio();
-      if (state.step < 2) stopStageAudio();
-      screens.forEach((s, i) => s.classList.toggle('active', i === state.step));
-      dockTabs.forEach((b, i) => b.classList.toggle('on', i === state.step));
-      dockPill.style.transform = `translateX(${state.step * 100}%)`;
-      if (state.step === 1) requestAnimationFrame(updateTrimUI);
-      syncStageMedia();
-    }
-
-    document.querySelectorAll('[data-go]').forEach((btn) => {
-      btn.addEventListener('click', () => goStep(Number(btn.dataset.go)));
+$('btnMeta').onclick = async () => {
+  if (!state.project) return;
+  try {
+    const data = await put(`/api/projects/${state.project.id}`, {
+      title: $('title').value, artist: $('artist').value,
+      style: $('style').value, contact: $('contact').value,
     });
+    state.project = data.project;
+    state.payload = data.payload;
+    await loadProjects();
+    setStatus('metadata tersimpan');
+  } catch (err) { setStatus(err.message, 'err'); }
+};
 
-    // ---- Home: URL Input, Session Projects, & Style Templates ----
-    const ytUrlInput = document.getElementById('ytUrl');
-    const btnClearUrl = document.getElementById('btnClearUrl');
-    const btnFetch = document.getElementById('btnFetch');
-    const templateGrid = document.getElementById('templateGrid');
-    const sessionBlock = document.getElementById('sessionBlock');
-    const sessionList = document.getElementById('sessionList');
-    const sessionCount = document.getElementById('sessionCount');
+$('btnBulk').onclick = async () => {
+  if (!state.project) return;
+  const texts = $('bulk').value.split('\n').map((s) => s.trim()).filter(Boolean);
+  if (!texts.length) return;
+  const old = state.project.lines;
+  const lines = texts.map((text, i) => ({
+    id: old[i] && old[i].text === text ? old[i].id : `ln-${Date.now().toString(36)}${i}`,
+    text, them: false, startSec: null, endSec: null,
+    spacerBefore: false, tabsOverride: null, words: [],
+  }));
+  try {
+    const data = await put(`/api/projects/${state.project.id}`, { lines });
+    applyProject(data);
+    setStatus(`${lines.length} baris, timing dibagi rata`);
+  } catch (err) { setStatus(err.message, 'err'); }
+};
 
-    function updateClearBtn() {
-      btnClearUrl.classList.toggle('show', ytUrlInput.value.trim().length > 0);
-    }
-    ytUrlInput.addEventListener('input', updateClearBtn);
-    ytUrlInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') btnFetch.click();
-    });
-    btnClearUrl.onclick = () => {
-      ytUrlInput.value = '';
-      updateClearBtn();
-      ytUrlInput.focus();
-    };
-
-    function renderHomeTemplates() {
-      templateGrid.innerHTML = '';
-      STYLES.slice(0, 6).forEach((s) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'tpl-card' + (s.id === state.style ? ' on' : '');
-        btn.innerHTML = `
-          <img src="../styles/${s.id}/preview/f1194.png" alt="${s.name}" loading="lazy" />
-          <div class="lg tpl-meta">
-            <b>${s.name}</b>
-            <small>${s.tag}</small>
-          </div>
-        `;
-        btn.onclick = () => {
-          selectStyle(s.id);
-          renderHomeTemplates();
-          if (state.jobId) {
-            goStep(2);
-          } else {
-            showToast(`${s.name} template selected`);
-            ytUrlInput.focus();
-          }
-        };
-        templateGrid.appendChild(btn);
-      });
-    }
-
-    function renderSessionProjects() {
-      if (!state.sessionJobs.length) {
-        sessionBlock.style.display = 'none';
-        return;
-      }
-      sessionBlock.style.display = 'flex';
-      sessionCount.textContent = String(state.sessionJobs.length);
-      sessionList.innerHTML = '';
-      state.sessionJobs.forEach((j) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'lg session-item';
-        const dur = j.durationSec || Math.max(0, j.endSec - j.startSec);
-        btn.innerHTML = `
-          <div style="min-width:0;">
-            <b>${j.title}</b>
-            <small>${j.artist}</small>
-          </div>
-          <span class="lg-blue dur-capsule num">${dur.toFixed(1)}s</span>
-        `;
-        btn.onclick = () => loadJobIntoEditor(j, 1);
-        sessionList.appendChild(btn);
-      });
-    }
-
-    async function refreshSessionJobs() {
-      try {
-        const res = await fetch('/api/jobs');
-        if (!res.ok) return;
-        const list = await res.json();
-        if (Array.isArray(list)) {
-          state.sessionJobs = list;
-          renderSessionProjects();
-        }
-      } catch (_) {}
-    }
-
-    function loadJobIntoEditor(j, targetStep) {
-      stopTrimAudio();
-      stopStageAudio();
-      state.jobId = j.jobId;
-      state.title = j.title || '';
-      state.artist = j.artist || '';
-      state.contact = j.contact || (j.artist || '').toLowerCase();
-      state.offsetSec = Number(j.offsetSec || 0);
-      state.style = j.style || state.style;
-      state.totalSec = Number(j.totalSec || 0);
-      state.startSec = Number(j.startSec || 0);
-      state.endSec = Number(j.endSec || state.totalSec);
-      state.playSec = state.startSec;
-      state.peaks = Array.isArray(j.peaks) ? j.peaks : [];
-      state.rawAudioUrl = j.rawAudioUrl || null;
-      state.trimAudioUrl = j.trimAudioUrl || null;
-      state.renderedVideoUrl = j.videoUrl || null;
-      state.renderedVideoStyle = j.videoUrl ? state.style : null;
-      state.stillPreviewUrl = null;
-      state.lines = structuredClone(j.lines || []);
-      state.maxDriftSec = state.lines.length ? Number(j.maxDriftSec || 0) : null;
-      state.needsTrimSync = !state.trimAudioUrl || state.lines.length === 0;
-
-      if (state.rawAudioUrl) {
-        trimAudio.src = state.rawAudioUrl;
-        trimAudio.load();
-      }
-      if (state.trimAudioUrl) {
-        stageAudio.src = state.trimAudioUrl;
-        stageAudio.load();
-      } else if (state.rawAudioUrl) {
-        stageAudio.src = state.rawAudioUrl;
-        stageAudio.load();
-      }
-
-      syncAllProjectUI();
-      if (typeof targetStep === 'number') goStep(targetStep);
-    }
-
-    function syncAllProjectUI() {
-      const hasAudio = Boolean(state.jobId);
-      document.getElementById('audioEmptyState').style.display = hasAudio ? 'none' : 'flex';
-      document.getElementById('audioEditorWrap').style.display = hasAudio ? 'flex' : 'none';
-      document.getElementById('btnConfirmTrim').disabled = !hasAudio;
-      document.getElementById('btnResync').disabled = !hasAudio;
-      document.getElementById('btnRender').disabled = !hasAudio || state.rendering;
-
-      document.getElementById('trTitle').textContent = state.title || 'Untitled';
-      document.getElementById('trArtist').textContent = state.artist || 'Unknown Artist';
-      document.getElementById('titleField').value = state.title;
-      document.getElementById('artistField').value = state.artist;
-      document.getElementById('contactField').value = state.contact;
-      document.getElementById('offsetField').value = `${state.offsetSec.toFixed(2)}s`;
-      document.getElementById('lyricsText').value = state.lines.map((l) => l.text).join('\n');
-
-      if (!state.rendering) {
-        document.getElementById('pipeStage').textContent = hasAudio ? 'Ready to Export' : 'Load Audio First';
-        document.getElementById('pipePct').textContent = '0%';
-        document.getElementById('renderBar').style.width = '0%';
-        document.getElementById('exportPill').textContent = 'Export';
-      }
-
-      if (state.renderedVideoUrl && state.renderedVideoStyle === state.style) {
-        const dl = document.getElementById('btnDownload');
-        dl.href = state.renderedVideoUrl.split('?')[0];
-        dl.classList.add('show');
-      } else {
-        document.getElementById('btnDownload').classList.remove('show');
-      }
-
-      updateDriftUI();
-      renderSides();
-      renderHomeTemplates();
-      selectStyle(state.style);
-      updateTrimUI();
-    }
-
-    btnFetch.onclick = async () => {
-      const url = ytUrlInput.value.trim();
-      if (!url) {
-        showToast('Paste a YouTube link first');
-        ytUrlInput.focus();
-        return;
-      }
-      btnFetch.disabled = true;
-      btnFetch.textContent = 'Fetching';
-      try {
-        const res = await fetch('/api/fetch', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ url, style: state.style }),
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Fetch failed');
-
-        loadJobIntoEditor(
-          {
-            jobId: data.jobId,
-            title: data.title,
-            artist: data.artist,
-            style: state.style,
-            totalSec: data.totalSec,
-            startSec: data.startSec,
-            endSec: data.endSec,
-            durationSec: data.endSec - data.startSec,
-            contact: (data.artist || '').toLowerCase(),
-            offsetSec: 0,
-            maxDriftSec: 0,
-            peaks: data.peaks,
-            rawAudioUrl: data.rawAudioUrl,
-            trimAudioUrl: null,
-            videoUrl: null,
-            lines: [],
-          },
-          1,
-        );
-        refreshSessionJobs();
-        showToast('Audio loaded');
-      } catch (err) {
-        showToast(err.message || 'Server unavailable');
-      } finally {
-        btnFetch.disabled = false;
-        btnFetch.textContent = 'Fetch';
-      }
-    };
-
-    // ---- Trim Audio Confirm -> FFmpeg Cut + Whisper Sync ----
-    const btnConfirmTrim = document.getElementById('btnConfirmTrim');
-    const trimTopLabel = document.getElementById('trimTopLabel');
-
-    async function runTrimAndSync(hintLyrics) {
-      if (!state.jobId) return false;
-      stopTrimAudio();
-      stopStageAudio();
-      btnConfirmTrim.disabled = true;
-      trimTopLabel.textContent = 'Syncing Audio';
-      try {
-        const res = await fetch(`/api/jobs/${encodeURIComponent(state.jobId)}/trim-sync`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            startSec: state.startSec,
-            endSec: state.endSec,
-            hintLyrics: hintLyrics || null,
-            title: state.title,
-            artist: state.artist,
-          }),
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Sync failed');
-
-        state.lines = data.lines || [];
-        state.maxDriftSec = Number(data.maxDriftSec ?? 0.03);
-        state.trimAudioUrl = data.trimAudioUrl;
-        state.needsTrimSync = false;
-        state.renderedVideoUrl = null;
-        state.renderedVideoStyle = null;
-        hideStillOverlay();
-
-        stageAudio.src = state.trimAudioUrl;
-        stageAudio.load();
-
-        document.getElementById('lyricsText').value = state.lines.map((l) => l.text).join('\n');
-        updateDriftUI();
-        renderSides();
-        refreshSessionJobs();
-        showToast('Lyrics synced');
-        return true;
-      } catch (err) {
-        showToast(err.message || 'Sync error');
-        return false;
-      } finally {
-        btnConfirmTrim.disabled = !state.jobId;
-        trimTopLabel.textContent = 'Trim Audio';
-      }
-    }
-
-    btnConfirmTrim.onclick = async () => {
-      if (!state.jobId) return;
-      if (state.needsTrimSync || state.lines.length === 0) {
-        const ok = await runTrimAndSync(null);
-        if (ok) goStep(2);
-      } else {
-        goStep(2);
-      }
-    };
-
-    function updateDriftUI() {
-      const label = document.getElementById('driftLabel');
-      const badge = document.getElementById('syncBadge');
-      const btn = document.getElementById('btnResync');
-      if (!state.jobId) {
-        label.textContent = 'Load audio first';
-        badge.textContent = 'IDLE';
-        badge.className = 'lg dur-capsule num';
-        btn.textContent = 'Sync Lyrics Now';
-        return;
-      }
-      if (state.maxDriftSec === null || state.lines.length === 0) {
-        label.textContent = 'Ready to transcribe trim';
-        badge.textContent = 'PENDING';
-        badge.className = 'lg dur-capsule num';
-        btn.textContent = 'Sync Lyrics Now';
-        return;
-      }
-      const d = Number(state.maxDriftSec).toFixed(2);
-      label.textContent = `Max drift ${d}s`;
-      badge.textContent = Number(state.maxDriftSec) <= 0.25 ? 'PASS' : 'SYNCED';
-      badge.className = 'lg-blue dur-capsule num';
-      badge.style.background = 'rgba(75,227,181,0.28)';
-      badge.style.borderColor = 'rgba(75,227,181,0.6)';
-      btn.textContent = 'Re-Sync Lyrics';
-    }
-
-    // ---- Shared Video + Trimmed Song Audio Stage Controls ----
-    const videos = [...document.querySelectorAll('.shared-video')];
-    const stills = [...document.querySelectorAll('.hero-still')];
-    const stylePillTop = document.getElementById('stylePillTop');
-
-    function getActiveStage() {
-      return document.querySelector('.screen.active .hero-stage');
-    }
-
-    function getActiveVideo() {
-      const st = getActiveStage();
-      return st ? st.querySelector('video') : null;
-    }
-
-    function isUsingUserRenderedVideo() {
-      return Boolean(state.renderedVideoUrl && state.renderedVideoStyle === state.style);
-    }
-
-    function isUsingUserSongAudio() {
-      return Boolean(state.jobId && (state.trimAudioUrl || state.rawAudioUrl) && !isUsingUserRenderedVideo());
-    }
-
-    function getStageClipDuration() {
-      if (isUsingUserRenderedVideo()) {
-        const v = getActiveVideo();
-        if (v && Number.isFinite(v.duration) && v.duration > 0) return v.duration;
-      }
-      if (isUsingUserSongAudio()) {
-        if (state.trimAudioUrl && Number.isFinite(stageAudio.duration) && stageAudio.duration > 0) {
-          return stageAudio.duration;
-        }
-        return Math.max(1.5, state.endSec - state.startSec);
-      }
-      const v = getActiveVideo();
-      return v && Number.isFinite(v.duration) && v.duration > 0 ? v.duration : 0;
-    }
-
-    function hideStillOverlay() {
-      state.stillPreviewUrl = null;
-      stills.forEach((img) => img.classList.remove('show'));
-    }
-
-    function updateStagePlayIcons(isPlaying) {
-      document.querySelectorAll('.js-vplay').forEach((b) => {
-        b.textContent = isPlaying ? '❚❚' : '▶';
-      });
-    }
-
-    function updateStageMuteIcons() {
-      document.querySelectorAll('.js-vmute').forEach((b) => {
-        b.innerHTML = state.stageMuted ? ICON_MUTED : ICON_SOUND;
-      });
-    }
-
-    function updateStageReadout(curSec, durSec) {
-      state.stageTimeSec = curSec;
-      const pct = durSec > 0 ? Math.max(0, Math.min(1000, Math.round((curSec / durSec) * 1000))) : 0;
-      document.querySelectorAll('.js-vcur').forEach((el) => { el.textContent = fmtClock(curSec); });
-      document.querySelectorAll('.js-vdur').forEach((el) => { el.textContent = fmtClock(durSec); });
-      if (!state.stageScrubbing) {
-        document.querySelectorAll('.js-vscrub').forEach((rng) => { rng.value = String(pct); });
-      }
-    }
-
-    function updateStageModeBadges() {
-      let label = 'Template';
-      if (state.stillPreviewUrl) label = 'Custom Frame';
-      else if (isUsingUserRenderedVideo()) label = 'Rendered MP4';
-      else if (isUsingUserSongAudio()) label = 'Song Audio';
-      document.querySelectorAll('.js-stage-mode').forEach((el) => {
-        el.textContent = label;
-      });
-    }
-
-    function syncStageMedia() {
-      const useRendered = isUsingUserRenderedVideo();
-      const useUserAudio = isUsingUserSongAudio();
-      const src = useRendered
-        ? state.renderedVideoUrl
-        : `../styles/${state.style}/preview/clip.mp4`;
-      const poster = `../styles/${state.style}/preview/f1194.png`;
-      const cacheTag = `${state.style}|${src}`;
-
-      videos.forEach((v) => {
-        if (v.getAttribute('data-s') !== cacheTag) {
-          v.setAttribute('data-s', cacheTag);
-          v.poster = poster;
-          v.src = src;
-        }
-        // Mute template clip when user's own song audio plays underneath
-        v.muted = useUserAudio ? true : state.stageMuted;
-        if (!v.closest('.screen.active')) {
-          v.pause();
-        }
-      });
-
-      stageAudio.muted = state.stageMuted;
-      stageAudio.volume = state.audioVolume;
-      updateStageMuteIcons();
-      updateStageModeBadges();
-
-      const av = getActiveVideo();
-      if (!av) {
-        stopStageAudio();
-        return;
-      }
-
-      const dur = getStageClipDuration();
-      if (useUserAudio) {
-        const cur = state.trimAudioUrl
-          ? stageAudio.currentTime
-          : Math.max(0, stageAudio.currentTime - state.startSec);
-        updateStageReadout(cur, dur);
-        updateStagePlayIcons(!stageAudio.paused);
-      } else {
-        updateStageReadout(av.currentTime || 0, dur);
-        updateStagePlayIcons(!av.paused);
-      }
-    }
-
-    function toggleStagePlayback() {
-      const v = getActiveVideo();
-      if (!v) return;
-      if (isUsingUserSongAudio()) {
-        if (stageAudio.paused) {
-          if (!state.trimAudioUrl) {
-            if (stageAudio.currentTime < state.startSec || stageAudio.currentTime >= state.endSec) {
-              stageAudio.currentTime = state.startSec;
-            }
-          }
-          stageAudio.muted = state.stageMuted;
-          stageAudio.play().catch(() => {});
-          if (!state.stillPreviewUrl) v.play().catch(() => {});
-          updateStagePlayIcons(true);
-        } else {
-          stageAudio.pause();
-          v.pause();
-          updateStagePlayIcons(false);
-        }
-      } else {
-        hideStillOverlay();
-        updateStageModeBadges();
-        if (v.paused) {
-          v.muted = state.stageMuted;
-          v.play().catch(() => {});
-          updateStagePlayIcons(true);
-        } else {
-          v.pause();
-          updateStagePlayIcons(false);
-        }
-      }
-    }
-
-    videos.forEach((v) => {
-      v.addEventListener('click', toggleStagePlayback);
-      v.addEventListener('loadedmetadata', () => {
-        if (v.closest('.screen.active') && !isUsingUserSongAudio()) {
-          updateStageReadout(v.currentTime || 0, v.duration || 0);
-        }
-      });
-      v.addEventListener('timeupdate', () => {
-        if (v.closest('.screen.active') && !isUsingUserSongAudio()) {
-          updateStageReadout(v.currentTime || 0, v.duration || 0);
-        }
-      });
-      v.addEventListener('play', () => {
-        if (v.closest('.screen.active') && !isUsingUserSongAudio()) updateStagePlayIcons(true);
-      });
-      v.addEventListener('pause', () => {
-        if (v.closest('.screen.active') && !isUsingUserSongAudio()) updateStagePlayIcons(false);
-      });
-    });
-
-    stills.forEach((img) => {
-      img.addEventListener('click', () => {
-        hideStillOverlay();
-        updateStageModeBadges();
-        toggleStagePlayback();
-      });
-    });
-
-    stageAudio.addEventListener('timeupdate', () => {
-      if (state.step < 2 || !isUsingUserSongAudio()) return;
-      if (!state.trimAudioUrl) {
-        if (stageAudio.currentTime >= state.endSec) {
-          stageAudio.currentTime = state.startSec;
-        }
-        const rel = Math.max(0, stageAudio.currentTime - state.startSec);
-        updateStageReadout(rel, Math.max(1.5, state.endSec - state.startSec));
-      } else {
-        const dur = Number.isFinite(stageAudio.duration) && stageAudio.duration > 0
-          ? stageAudio.duration
-          : Math.max(1.5, state.endSec - state.startSec);
-        updateStageReadout(stageAudio.currentTime, dur);
-      }
-    });
-    stageAudio.addEventListener('ended', () => {
-      if (isUsingUserSongAudio()) {
-        stageAudio.currentTime = state.trimAudioUrl ? 0 : state.startSec;
-        stageAudio.play().catch(() => {});
-      }
-    });
-    stageAudio.addEventListener('play', () => {
-      if (state.step >= 2 && isUsingUserSongAudio()) updateStagePlayIcons(true);
-    });
-    stageAudio.addEventListener('pause', () => {
-      if (state.step >= 2 && isUsingUserSongAudio()) updateStagePlayIcons(false);
-    });
-
-    document.querySelectorAll('.js-vplay').forEach((b) => {
-      b.onclick = toggleStagePlayback;
-    });
-
-    document.querySelectorAll('.js-vmute').forEach((b) => {
-      b.onclick = () => {
-        state.stageMuted = !state.stageMuted;
-        syncStageMedia();
-      };
-    });
-
-    document.querySelectorAll('.js-vscrub').forEach((rng) => {
-      rng.addEventListener('pointerdown', () => { state.stageScrubbing = true; });
-      rng.addEventListener('pointerup', () => { state.stageScrubbing = false; });
-      rng.addEventListener('change', () => { state.stageScrubbing = false; });
-      rng.addEventListener('input', () => {
-        const frac = Number(rng.value) / 1000;
-        const dur = getStageClipDuration();
-        const targetSec = frac * dur;
-        state.stageTimeSec = targetSec;
-        document.querySelectorAll('.js-vcur').forEach((el) => { el.textContent = fmtClock(targetSec); });
-
-        if (isUsingUserSongAudio()) {
-          stageAudio.currentTime = state.trimAudioUrl ? targetSec : state.startSec + targetSec;
-          const v = getActiveVideo();
-          if (v && Number.isFinite(v.duration) && v.duration > 0) {
-            v.currentTime = frac * v.duration;
-          }
-        } else {
-          hideStillOverlay();
-          updateStageModeBadges();
-          const v = rng.closest('.hero-stage').querySelector('video');
-          if (v && Number.isFinite(v.duration) && v.duration > 0) {
-            v.currentTime = targetSec;
-          }
-        }
-      });
-    });
-
-    // Live Remotion Custom Frame Snapshot at current scrubber time
-    document.querySelectorAll('.js-snap').forEach((btn) => {
-      btn.onclick = async () => {
-        if (!state.jobId) {
-          showToast('Fetch a YouTube song first');
-          return;
-        }
-        btn.disabled = true;
-        showToast('Rendering frame preview');
+/* ---------- sync helpers ---------- */
+$('btnLrcSearch').onclick = async () => {
+  if (!state.project) return;
+  const q = `${state.project.title} ${state.project.artist}`.trim();
+  setStatus('mencari LRCLIB…', 'busy');
+  try {
+    const hits = await get(`/api/lyrics/search?q=${encodeURIComponent(state.project.title)}&artist=${encodeURIComponent(state.project.artist)}`);
+    const box = $('hits');
+    box.innerHTML = hits.length ? '' : '<p class="hint">Tidak ada hasil.</p>';
+    hits.slice(0, 8).forEach((h) => {
+      const b = document.createElement('button');
+      b.innerHTML = `<span>${esc(h.trackName)}</span><span>${esc(h.artistName)}</span><span class="muted">${Math.round(h.duration)}s${h.syncedLyrics ? ', ada timing' : ', teks saja'}</span>`;
+      b.onclick = async () => {
         try {
-          syncTextIntoLines();
-          const dur = Math.max(1.5, state.endSec - state.startSec);
-          const reqSec = state.stageTimeSec > 0.2 ? Math.min(dur - 0.2, state.stageTimeSec) : dur * 0.5;
-          const res = await fetch(`/api/jobs/${encodeURIComponent(state.jobId)}/preview`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              style: state.style,
-              lines: state.lines,
-              contact: state.contact,
-              title: state.title,
-              artist: state.artist,
-              offsetSec: state.offsetSec,
-              frameSec: reqSec,
-            }),
-          });
-          const data = await res.json();
-          if (!res.ok) throw new Error(data.error || 'Preview failed');
-          state.stillPreviewUrl = data.previewImageUrl;
-          stills.forEach((img) => {
-            img.src = data.previewImageUrl;
-            img.classList.add('show');
-          });
-          videos.forEach((v) => v.pause());
-          updateStageModeBadges();
-          showToast('Frame preview updated');
-        } catch (err) {
-          showToast(err.message || 'Preview failed');
-        } finally {
-          btn.disabled = false;
-        }
-      };
-    });
-
-    // ---- Style Picker ----
-    const styleGrid = document.getElementById('styleGrid');
-    function selectStyle(id) {
-      state.style = id;
-      hideStillOverlay();
-      const item = STYLES.find((s) => s.id === id) || STYLES[0];
-      stylePillTop.textContent = item.name;
-      renderStyles();
-      syncStageMedia();
-    }
-
-    function renderStyles() {
-      styleGrid.innerHTML = '';
-      STYLES.filter((s) => state.cat === 'all' || s.group === state.cat).forEach((s) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 's-card' + (s.id === state.style ? ' on' : '');
-        btn.innerHTML = `
-          <img src="../styles/${s.id}/preview/f1194.png" alt="${s.name}" loading="lazy" />
-          <span class="lg-blue s-check">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
-          </span>
-          <span class="s-name">${s.name}</span>
-        `;
-        btn.onclick = () => selectStyle(s.id);
-        styleGrid.appendChild(btn);
-      });
-    }
-
-    document.querySelectorAll('.seg-btn').forEach((b) => {
-      b.onclick = () => {
-        document.querySelectorAll('.seg-btn').forEach((x) => x.classList.remove('on'));
-        b.classList.add('on');
-        state.cat = b.dataset.cat;
-        renderStyles();
-      };
-    });
-
-    // ---- Audio Waveform, Free Scrubbing, Window Drag, & Transport ----
-    const waveStage = document.getElementById('waveStage');
-    const waveCanvas = document.getElementById('waveCanvas');
-    const wDimL = document.getElementById('wDimL');
-    const wDimR = document.getElementById('wDimR');
-    const wFrame = document.getElementById('wFrame');
-    const wHead = document.getElementById('wHead');
-    const wGripL = document.getElementById('wGripL');
-    const wGripR = document.getElementById('wGripR');
-    const inStart = document.getElementById('inStart');
-    const inEnd = document.getElementById('inEnd');
-    const trDurBadge = document.getElementById('trDurBadge');
-    const playClock = document.getElementById('playClock');
-    const totalClock = document.getElementById('totalClock');
-    const btnAudioMute = document.getElementById('btnAudioMute');
-    const audioVol = document.getElementById('audioVol');
-    const btnLoopMode = document.getElementById('btnLoopMode');
-
-    function updateAudioMuteUI() {
-      btnAudioMute.innerHTML = state.audioMuted || state.audioVolume === 0 ? ICON_MUTED : ICON_SOUND;
-    }
-
-    btnAudioMute.onclick = () => {
-      state.audioMuted = !state.audioMuted;
-      trimAudio.muted = state.audioMuted;
-      updateAudioMuteUI();
-    };
-
-    audioVol.oninput = () => {
-      state.audioVolume = Number(audioVol.value) / 100;
-      state.audioMuted = state.audioVolume === 0;
-      trimAudio.volume = state.audioVolume;
-      trimAudio.muted = state.audioMuted;
-      stageAudio.volume = state.audioVolume;
-      updateAudioMuteUI();
-    };
-
-    btnLoopMode.onclick = () => {
-      state.loopCut = !state.loopCut;
-      btnLoopMode.classList.toggle('on', state.loopCut);
-      btnLoopMode.textContent = state.loopCut ? 'Loop Cut' : 'Full Song';
-    };
-
-    function drawWave() {
-      const w = waveStage.clientWidth;
-      const h = waveStage.clientHeight;
-      if (!w || !h || !state.peaks.length || state.totalSec <= 0) return;
-      const dpr = window.devicePixelRatio || 1;
-      waveCanvas.width = w * dpr;
-      waveCanvas.height = h * dpr;
-      const ctx = waveCanvas.getContext('2d');
-      ctx.scale(dpr, dpr);
-      ctx.clearRect(0, 0, w, h);
-
-      const peaks = state.peaks;
-      const count = peaks.length;
-      const step = w / count;
-      const sF = state.startSec / state.totalSec;
-      const eF = state.endSec / state.totalSec;
-
-      for (let i = 0; i < count; i++) {
-        const x = i * step + step * 0.22;
-        const bw = Math.max(2, step * 0.54);
-        const bh = Math.max(0.12, Math.min(0.98, peaks[i])) * (h - 20);
-        const y = (h - bh) / 2;
-        const inside = i / count >= sF && i / count <= eF;
-        ctx.fillStyle = inside ? '#5cc8ff' : 'rgba(255,255,255,0.2)';
-        ctx.beginPath();
-        ctx.roundRect(x, y, bw, bh, 2);
-        ctx.fill();
-      }
-    }
-
-    function updateTrimUI() {
-      if (!state.jobId || state.totalSec <= 0) return;
-      const tot = Math.max(1, state.totalSec);
-      const dur = Math.max(1.5, state.endSec - state.startSec);
-      const l = (state.startSec / tot) * 100;
-      const r = (state.endSec / tot) * 100;
-      const p = (state.playSec / tot) * 100;
-
-      wDimL.style.width = `${l}%`;
-      wDimR.style.width = `${Math.max(0, 100 - r)}%`;
-      wFrame.style.left = `${l}%`;
-      wFrame.style.width = `${Math.max(1, r - l)}%`;
-      wGripL.style.left = `${l}%`;
-      wGripR.style.left = `${r}%`;
-      wHead.style.left = `${p}%`;
-
-      inStart.value = fmtDec(state.startSec);
-      inEnd.value = fmtDec(state.endSec);
-      trDurBadge.textContent = `${dur.toFixed(1)}s`;
-      playClock.textContent = fmtDec(state.playSec);
-      totalClock.textContent = fmtDec(tot);
-      drawWave();
-    }
-
-    function seekTrimAudio(sec) {
-      if (!state.jobId || state.totalSec <= 0) return;
-      state.playSec = Math.max(0, Math.min(state.totalSec, sec));
-      if (trimAudio.readyState >= 1) {
-        trimAudio.currentTime = state.playSec;
-      }
-      wHead.style.left = `${(state.playSec / state.totalSec) * 100}%`;
-      playClock.textContent = fmtDec(state.playSec);
-    }
-
-    function markTrimEdited() {
-      state.needsTrimSync = true;
-    }
-
-    // Drag left grip, right grip, OR the whole cyan selection frame, OR freely scrub anywhere on the song!
-    let dragMode = null;
-    let dragAnchorX = 0;
-    let dragInitStart = 0;
-    let dragInitEnd = 0;
-
-    wGripL.onpointerdown = (e) => {
-      e.stopPropagation();
-      dragMode = 'l';
-      e.target.setPointerCapture(e.pointerId);
-    };
-    wGripR.onpointerdown = (e) => {
-      e.stopPropagation();
-      dragMode = 'r';
-      e.target.setPointerCapture(e.pointerId);
-    };
-    wFrame.onpointerdown = (e) => {
-      e.stopPropagation();
-      dragMode = 'move';
-      dragAnchorX = e.clientX;
-      dragInitStart = state.startSec;
-      dragInitEnd = state.endSec;
-      e.target.setPointerCapture(e.pointerId);
-    };
-    waveStage.onpointerdown = (e) => {
-      if (!state.jobId || e.target === wGripL || e.target === wGripR || e.target === wFrame) return;
-      dragMode = 'scrub';
-      const rect = waveStage.getBoundingClientRect();
-      const frac = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-      const sec = frac * state.totalSec;
-      // Clicking outside the cut switches smoothly to Full Song listen mode so user can explore anywhere!
-      if (sec < state.startSec || sec > state.endSec) {
-        state.loopCut = false;
-        btnLoopMode.classList.remove('on');
-        btnLoopMode.textContent = 'Full Song';
-      }
-      seekTrimAudio(sec);
-    };
-
-    window.addEventListener('pointermove', (e) => {
-      if (!dragMode || !state.jobId) return;
-      const rect = waveStage.getBoundingClientRect();
-      const frac = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-      const sec = frac * state.totalSec;
-
-      if (dragMode === 'l') {
-        state.startSec = Math.max(0, Math.min(sec, state.endSec - 2));
-        seekTrimAudio(state.startSec);
-        markTrimEdited();
-        updateTrimUI();
-      } else if (dragMode === 'r') {
-        state.endSec = Math.min(state.totalSec, Math.max(sec, state.startSec + 2));
-        markTrimEdited();
-        updateTrimUI();
-      } else if (dragMode === 'move') {
-        const deltaSec = ((e.clientX - dragAnchorX) / rect.width) * state.totalSec;
-        const span = dragInitEnd - dragInitStart;
-        const ns = Math.max(0, Math.min(state.totalSec - span, dragInitStart + deltaSec));
-        state.startSec = ns;
-        state.endSec = ns + span;
-        seekTrimAudio(ns);
-        markTrimEdited();
-        updateTrimUI();
-      } else if (dragMode === 'scrub') {
-        seekTrimAudio(sec);
-      }
-    });
-    window.addEventListener('pointerup', () => { dragMode = null; });
-
-    document.getElementById('btnSkipBack').onclick = () => seekTrimAudio(state.playSec - 5);
-    document.getElementById('btnSkipFwd').onclick = () => seekTrimAudio(state.playSec + 5);
-
-    document.getElementById('btnMarkStart').onclick = () => {
-      if (!state.jobId) return;
-      const len = Math.max(3, state.endSec - state.startSec);
-      state.startSec = Math.max(0, Math.min(state.playSec, state.totalSec - 2));
-      if (state.endSec <= state.startSec + 2) {
-        state.endSec = Math.min(state.totalSec, state.startSec + len);
-      }
-      markTrimEdited();
-      updateTrimUI();
-      showToast(`Start set to ${fmtDec(state.startSec)}`);
-    };
-
-    document.getElementById('btnMarkEnd').onclick = () => {
-      if (!state.jobId) return;
-      if (state.playSec <= state.startSec + 1.5) {
-        showToast('Move playhead after Start');
-        return;
-      }
-      state.endSec = Math.min(state.totalSec, state.playSec);
-      markTrimEdited();
-      updateTrimUI();
-      showToast(`End set to ${fmtDec(state.endSec)}`);
-    };
-
-    document.querySelectorAll('[data-nudge]').forEach((b) => {
-      b.onclick = () => {
-        if (!state.jobId) return;
-        const [which, deltaStr] = b.dataset.nudge.split(',');
-        const d = Number(deltaStr);
-        if (which === 's') {
-          state.startSec = Math.max(0, Math.min(state.startSec + d, state.endSec - 2));
-          seekTrimAudio(state.startSec);
-        } else {
-          state.endSec = Math.min(state.totalSec, Math.max(state.endSec + d, state.startSec + 2));
-        }
-        markTrimEdited();
-        updateTrimUI();
-      };
-    });
-
-    inStart.onchange = () => {
-      const v = parseTime(inStart.value);
-      if (v !== null) {
-        state.startSec = Math.max(0, Math.min(v, state.endSec - 2));
-        seekTrimAudio(state.startSec);
-        markTrimEdited();
-      }
-      updateTrimUI();
-    };
-    inEnd.onchange = () => {
-      const v = parseTime(inEnd.value);
-      if (v !== null) {
-        state.endSec = Math.min(state.totalSec, Math.max(v, state.startSec + 2));
-        markTrimEdited();
-      }
-      updateTrimUI();
-    };
-
-    document.querySelectorAll('#lenPresets .preset-glass').forEach((p) => {
-      p.onclick = () => {
-        if (!state.jobId) return;
-        document.querySelectorAll('#lenPresets .preset-glass').forEach((x) => x.classList.remove('on'));
-        p.classList.add('on');
-        const len = Number(p.dataset.len || 20);
-        state.endSec = Math.min(state.totalSec, state.startSec + len);
-        if (state.endSec - state.startSec < 2) {
-          state.startSec = Math.max(0, state.endSec - len);
-        }
-        markTrimEdited();
-        updateTrimUI();
-      };
-    });
-
-    const btnWavePlay = document.getElementById('btnWavePlay');
-    const wavePlayIco = document.getElementById('wavePlayIco');
-
-    function tickWave() {
-      if (!state.wavePlaying) return;
-      if (!trimAudio.paused) {
-        state.playSec = trimAudio.currentTime;
-        if (state.loopCut && state.playSec >= state.endSec) {
-          trimAudio.currentTime = state.startSec;
-          state.playSec = state.startSec;
-        } else if (trimAudio.ended) {
-          trimAudio.currentTime = state.loopCut ? state.startSec : 0;
-          state.playSec = trimAudio.currentTime;
-        }
-        wHead.style.left = `${(state.playSec / Math.max(1, state.totalSec)) * 100}%`;
-        playClock.textContent = fmtDec(state.playSec);
-      }
-      requestAnimationFrame(tickWave);
-    }
-
-    btnWavePlay.onclick = () => {
-      if (!state.jobId || !state.rawAudioUrl) return;
-      state.wavePlaying = !state.wavePlaying;
-      wavePlayIco.innerHTML = state.wavePlaying
-        ? '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>'
-        : '<path d="M6 4l15 8-15 8V4z"/>';
-      if (state.wavePlaying) {
-        if (state.loopCut && (state.playSec < state.startSec || state.playSec >= state.endSec)) {
-          state.playSec = state.startSec;
-        }
-        const startPlay = () => {
-          trimAudio.currentTime = state.playSec;
-          trimAudio.muted = state.audioMuted;
-          trimAudio.volume = state.audioVolume;
-          trimAudio.play().catch(() => {});
-          requestAnimationFrame(tickWave);
-        };
-        if (trimAudio.readyState >= 1) startPlay();
-        else {
-          trimAudio.addEventListener('loadedmetadata', startPlay, { once: true });
-          trimAudio.load();
-        }
-      } else {
-        trimAudio.pause();
-      }
-    };
-
-    // ---- Lyrics Sub-tabs, Text, Header, & Re-Sync ----
-    const sidesList = document.getElementById('sidesList');
-    const lyricsText = document.getElementById('lyricsText');
-    const titleField = document.getElementById('titleField');
-    const artistField = document.getElementById('artistField');
-    const contactField = document.getElementById('contactField');
-    const offsetField = document.getElementById('offsetField');
-
-    function syncTextIntoLines() {
-      const rawLines = lyricsText.value
-        .split('\n')
-        .map((s) => s.trim())
-        .filter(Boolean);
-      state.lines = rawLines.map((txt, idx) => {
-        const prev = state.lines[idx];
-        return {
-          text: txt,
-          them: prev ? Boolean(prev.them) : idx % 2 === 1,
-          words: prev ? prev.words || [] : [],
-        };
-      });
-    }
-
-    lyricsText.addEventListener('input', () => {
-      syncTextIntoLines();
-      renderSides();
-    });
-
-    titleField.addEventListener('input', () => {
-      state.title = titleField.value;
-      document.getElementById('trTitle').textContent = state.title || 'Untitled';
-    });
-    artistField.addEventListener('input', () => {
-      state.artist = artistField.value;
-      document.getElementById('trArtist').textContent = state.artist || 'Unknown Artist';
-    });
-
-    function renderSides() {
-      sidesList.innerHTML = '';
-      const contact = contactField.value.trim() || 'them';
-      state.contact = contactField.value.trim();
-
-      if (!state.lines.length) {
-        const box = document.createElement('div');
-        box.className = 'lg empty-glass';
-        box.style.padding = '18px 14px';
-        box.innerHTML = state.jobId
-          ? '<h3>No Lyrics Synced</h3><p>Confirm your audio cut or tap Sync to transcribe word timings.</p><button id="btnInlineSync" class="lg-blue empty-cta" type="button">Sync Lyrics Now</button>'
-          : '<h3>No Lyrics Yet</h3><p>Fetch a YouTube song on Home to generate word-synced lyrics.</p><button class="lg-blue empty-cta" type="button">Paste YouTube Link</button>';
-        const cta = box.querySelector('button');
-        cta.onclick = () => {
-          if (state.jobId) runTrimAndSync(lyricsText.value || null);
-          else goStep(0);
-        };
-        sidesList.appendChild(box);
-        return;
-      }
-
-      state.lines.forEach((line, idx) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'lg side-chip ' + (line.them ? 'them' : 'me');
-        btn.innerHTML = `
-          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${line.text}</span>
-          <span class="who">${line.them ? contact : 'me'}</span>
-        `;
-        btn.onclick = () => {
-          state.lines[idx].them = !state.lines[idx].them;
-          renderSides();
-        };
-        sidesList.appendChild(btn);
-      });
-    }
-    contactField.oninput = renderSides;
-
-    offsetField.onchange = () => {
-      const n = parseFloat(offsetField.value.replace('s', '').trim());
-      state.offsetSec = Number.isFinite(n) ? Math.max(-5, Math.min(5, n)) : 0;
-      offsetField.value = `${state.offsetSec.toFixed(2)}s`;
-    };
-
-    document.getElementById('btnResync').onclick = async () => {
-      if (!state.jobId) return;
-      const btn = document.getElementById('btnResync');
-      btn.disabled = true;
-      btn.textContent = 'Syncing Lyrics';
-      await runTrimAndSync(lyricsText.value || null);
-      btn.disabled = false;
-      updateDriftUI();
-    };
-
-    document.querySelectorAll('[data-ltab]').forEach((b) => {
-      b.onclick = () => {
-        document.querySelectorAll('[data-ltab]').forEach((x) => x.classList.remove('on'));
-        b.classList.add('on');
-        const map = { sides: 'paneSides', text: 'paneText', meta: 'paneMeta', audit: 'paneAudit' };
-        document.querySelectorAll('.l-pane').forEach((p) => p.classList.remove('active'));
-        document.getElementById(map[b.dataset.ltab]).classList.add('active');
-      };
-    });
-
-    // ---- Export Quality & Live Remotion Render via SSE ----
-    document.querySelectorAll('.q-pill').forEach((q) => {
-      q.onclick = () => {
-        document.querySelectorAll('.q-pill').forEach((x) => x.classList.remove('on'));
-        q.classList.add('on');
-        state.quality = q.dataset.q || 'full';
-      };
-    });
-
-    const btnRender = document.getElementById('btnRender');
-    const renderBtnText = document.getElementById('renderBtnText');
-    const renderBar = document.getElementById('renderBar');
-    const exportPill = document.getElementById('exportPill');
-    const pipeStage = document.getElementById('pipeStage');
-    const pipePct = document.getElementById('pipePct');
-    const btnDownload = document.getElementById('btnDownload');
-
-    btnRender.onclick = async () => {
-      if (state.rendering || !state.jobId) return;
-      syncTextIntoLines();
-      stopStageAudio();
-      state.rendering = true;
-      btnRender.disabled = true;
-      btnDownload.classList.remove('show');
-      hideStillOverlay();
-
-      renderBar.style.width = '4%';
-      pipePct.textContent = '4%';
-      pipeStage.textContent = 'Starting Render';
-      exportPill.textContent = 'Rendering';
-      renderBtnText.textContent = 'Rendering 4%';
-
-      if (state.sse) {
-        state.sse.close();
-        state.sse = null;
-      }
-
-      try {
-        const res = await fetch(`/api/jobs/${encodeURIComponent(state.jobId)}/render`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            style: state.style,
-            quality: state.quality,
-            lines: state.lines,
-            contact: state.contact,
-            title: state.title,
-            artist: state.artist,
-            offsetSec: state.offsetSec,
-          }),
-        });
-        const startData = await res.json();
-        if (!res.ok) throw new Error(startData.error || 'Render start failed');
-
-        const es = new EventSource(`/api/jobs/${encodeURIComponent(state.jobId)}/events`);
-        state.sse = es;
-
-        es.onmessage = (ev) => {
-          try {
-            const evt = JSON.parse(ev.data);
-            const pct = Number(evt.percent || 0);
-            renderBar.style.width = `${pct}%`;
-            pipePct.textContent = `${pct}%`;
-            pipeStage.textContent = evt.stage || 'Rendering Video';
-            renderBtnText.textContent = evt.done ? 'Render MP4' : `Rendering ${pct}%`;
-
-            if (evt.done) {
-              es.close();
-              state.sse = null;
-              state.rendering = false;
-              btnRender.disabled = !state.jobId;
-
-              if (evt.error) {
-                exportPill.textContent = 'Export';
-                showToast(evt.error);
-              } else if (evt.videoUrl) {
-                exportPill.textContent = 'Completed';
-                state.renderedVideoUrl = evt.videoUrl;
-                state.renderedVideoStyle = state.style;
-                state.stageMuted = false;
-                syncStageMedia();
-                const av = getActiveVideo();
-                if (av) av.play().catch(() => {});
-                btnDownload.href = evt.videoUrl.split('?')[0];
-                btnDownload.classList.add('show');
-                refreshSessionJobs();
-                showToast('Render complete');
-              }
-            }
-          } catch (_) {}
-        };
-
-        es.onerror = () => {
-          es.close();
-          state.sse = null;
-          if (state.rendering) {
-            state.rendering = false;
-            btnRender.disabled = !state.jobId;
-            renderBtnText.textContent = 'Render MP4';
-            exportPill.textContent = 'Export';
+          if (h.syncedLyrics) {
+            const data = await post(`/api/projects/${state.project.id}/apply-lrc`, { lrc: h.syncedLyrics });
+            applyProject(data);
+            setStatus('LRC diterapkan (terpotong ke klip)');
+          } else {
+            $('bulk').value = h.plainLyrics || '';
+            setStatus('LRC tanpa timing — pakai teks lalu tap-to-sync');
           }
-        };
-      } catch (err) {
-        state.rendering = false;
-        btnRender.disabled = !state.jobId;
-        renderBtnText.textContent = 'Render MP4';
-        exportPill.textContent = 'Export';
-        showToast(err.message || 'Render error');
-      }
-    };
+        } catch (err) { setStatus(err.message, 'err'); }
+      };
+      box.appendChild(b);
+    });
+    setStatus(`${hits.length} hasil untuk "${q}"`);
+  } catch (err) { setStatus(err.message, 'err'); }
+};
 
-    window.addEventListener('resize', drawWave);
-    updateAudioMuteUI();
-    updateStageMuteIcons();
-    syncAllProjectUI();
-    refreshSessionJobs();
-  </script>
+$('btnWhisper').onclick = async () => {
+  if (!state.project) return;
+  setStatus('Whisper base… (1–3 menit)', 'busy');
+  try {
+    const data = await post(`/api/projects/${state.project.id}/sync-whisper`, { model: 'base' });
+    applyProject(data);
+    const a = data.project.syncAudit;
+    setStatus(a ? `whisper, drift ${a.maxDriftSec}s, ${a.passed ? 'lolos' : 'perlu dicek'}` : 'whisper selesai', a && !a.passed ? 'err' : '');
+  } catch (err) { setStatus(err.message, 'err'); }
+};
+
+/* ---------- exports ---------- */
+function renderExports() {
+  const box = $('exports');
+  box.innerHTML = '';
+  const items = (state.project && state.project.exports) || [];
+  if (!items.length) { box.innerHTML = '<p class="hint">Belum ada.</p>'; return; }
+  items.forEach((e) => {
+    const d = document.createElement('div');
+    d.innerHTML = `<span title="${esc(e.filename)}">${esc(e.filename)}</span>`;
+    const play = document.createElement('button');
+    play.textContent = 'Putar';
+    play.onclick = () => setVideo(e.url);
+    const open = document.createElement('button');
+    open.textContent = 'Folder';
+    open.onclick = () => post(`/api/projects/${state.project.id}/open-export`, { exportId: e.id }).catch(() => {});
+    d.append(play, open);
+    box.appendChild(d);
+  });
+}
+
+$('btnDraft').onclick = () => render('draft');
+$('btnHd').onclick = () => render('hd');
+$('btnFast').onclick = () => render('fast');
+
+$('btnLive').onclick = async () => {
+  if (!state.project) return setStatus('pilih project dulu', 'err');
+  setStatus('membuka Remotion Studio…', 'busy');
+  try {
+    const { url } = await post(`/api/projects/${state.project.id}/studio`, {});
+    window.open(url, '_blank');
+    setStatus('Studio dibuka — scrub real-time di tab baru');
+  } catch (err) { setStatus(err.message, 'err'); }
+};
+
+/* ---------- boot ---------- */
+(async () => {
+  try {
+    const items = await loadProjects();
+    if (items.length) await selectProject(items[0].id);
+    setStatus('siap');
+  } catch (err) { setStatus(err.message, 'err'); }
+})();
+</script>
 </body>
 </html>
