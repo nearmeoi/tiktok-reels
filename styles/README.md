@@ -124,3 +124,11 @@ SF Pro is Apple-licensed and not redistributable — it lives in `public/` for l
 ## Not covered
 
 - Motion language beyond the scroll: the handheld wobble (`hx/hy/hrz` in `src/lyricEngine.ts`) only exists in the CSS variants, since the flat scene variants do not use the 3D camera.
+
+## Watermark
+
+`styles/shared/Watermark.tsx` renders `@nearmii.screen` and is mounted once in `StylePreview`, so all 15 variants carry it with no per-scene edits. `src/Root.tsx` wraps its two direct scenes (`LyricIdeScene`, `CenteredLyricScene`) by hand, since they skip `StylePreview`.
+
+- 230px from the bottom: above TikTok's caption block, and above the chat/iMessage composers, which it covered at 88px.
+- `pixel` variant draws the handle with the 5×7 glyphs on the same 6px bit grid as the pixeldrive sprite; the rest get a sans pill, because a pixel handle on a fake iMessage looks like a bug and a white handle on a white chat is invisible.
+- The pixel font is uppercase only, so the pixel handle reads `@NEARMII.SCREEN`; the sans one keeps the exact case.

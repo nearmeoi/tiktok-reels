@@ -6,6 +6,7 @@ import { ChatScene } from './chat/ChatScene';
 import { TermScene } from './term/TermScene';
 import { IMessageScene } from './imessage/IMessageScene';
 import { PixelDriveScene } from './pixeldrive/PixelDriveScene';
+import { Watermark } from './shared/Watermark';
 import './diff/style.css';
 import './tui/style.css';
 import './crt/style.css';
@@ -48,7 +49,7 @@ export type StylePreviewProps = {
   readonly fadeOutAudio?: boolean;
 };
 
-export const StylePreview: React.FC<StylePreviewProps> = ({
+const StyleVariantScene: React.FC<StylePreviewProps> = ({
   variant,
   songId = 'december',
   customSong,
@@ -66,3 +67,11 @@ export const StylePreview: React.FC<StylePreviewProps> = ({
     </div>
   );
 };
+
+// Every style gets the handle: one place to wire it, no per-scene edits.
+export const StylePreview: React.FC<StylePreviewProps> = (props) => (
+  <>
+    <StyleVariantScene {...props} />
+    <Watermark pixel={props.variant === 'pixeldrive'} />
+  </>
+);
