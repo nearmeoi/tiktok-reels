@@ -51,9 +51,9 @@ const LANES = [
   { y: 1830, h: 12, o: 0.1, v: 1200 },
 ];
 
-// Traced Honda Beat sprite with its rider, 8px per art pixel: 416x280, same bit size
-// as the lyric glyphs. Tyres land just past the curb.
-const VEH_PX = 8;
+// Traced Honda Beat sprite with a larger rider, 6px per art pixel: 324x252, same bit
+// size as the lyric glyphs. Tyres land just past the curb.
+const VEH_PX = 6;
 const VEH_W = SPRITE_W * VEH_PX;
 const VEH_H = SPRITE_H * VEH_PX;
 
