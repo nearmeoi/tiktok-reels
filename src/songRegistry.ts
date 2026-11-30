@@ -3,6 +3,7 @@ import { DECEMBER_FPS, DECEMBER_FRAMES, decemberEngine } from './decemberSong';
 import { THE_NIGHTS_FPS, THE_NIGHTS_FRAMES, theNightsEngine } from './theNightsSong';
 import { MRLOVERMAN_FPS, MRLOVERMAN_FRAMES, mrlovermanEngine } from './mrlovermanSong';
 import { ABOUTYOU_FPS, ABOUTYOU_FRAMES, aboutYouEngine } from './aboutYouSong';
+import { THECURE_FPS, THECURE_FRAMES, theCureEngine } from './theCureSong';
 
 export type SongChatMeta = {
   readonly contactName: string;
@@ -33,7 +34,7 @@ export type SongEntry = {
   readonly chatMeta: SongChatMeta;
 };
 
-export type SongId = 'december' | 'the-nights' | 'mr-loverman' | 'about-you';
+export type SongId = 'december' | 'the-nights' | 'mr-loverman' | 'about-you' | 'the-cure';
 
 export const SONGS: Readonly<Record<SongId, SongEntry>> = {
   december: {
@@ -118,6 +119,28 @@ export const SONGS: Readonly<Record<SongId, SongEntry>> = {
       contactName: 'her',
       avatarLetter: 'h',
       incomingRows: [3],
+    },
+  },
+  'the-cure': {
+    id: 'the-cure',
+    title: 'the cure',
+    artist: 'olivia rodrigo',
+    slug: 'the-cure',
+    engine: theCureEngine,
+    fps: THECURE_FPS,
+    frames: THECURE_FRAMES,
+    plainLines: {
+      2: "It's not enough",
+      3: 'All because my head is full of poison, and my heart is full of doubt',
+      4: 'I got toxins in my bloodstream you tried so hard to suck out',
+      5: "And it feels like medication, and it's good for me, I'm sure",
+      6: "But it don't matter how your love feels anymore",
+      7: "It'll never be the cure",
+    },
+    chatMeta: {
+      contactName: 'her',
+      avatarLetter: 'h',
+      incomingRows: [2, 3, 4, 5, 6, 7],
     },
   },
 };

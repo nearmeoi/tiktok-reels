@@ -1,37 +1,109 @@
-/* base: the shipped editor with its chrome removed, so the lyric lines read as one
-   code block. The chrome is hidden with `visibility`, not `display`, because the 3D
-   camera framing is tuned to the space those rows occupy. */
-
-.v-base .stage-wrap,
-.v-base .editor {
+.cb-stage {
+  background:
+    radial-gradient(ellipse 90% 60% at 50% 42%, #121828 0%, #070a12 60%, #030407 100%);
   font-family: 'Roboto', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
-.v-base .windowbar,
-.v-base .sidebar,
-.v-base .tabbar,
-.v-base .crumbs {
-  visibility: hidden;
-}
-
-/* The window frame and its shadow would compete with the block, so drop them. */
-.v-base .editor {
-  background: transparent;
-  border: 0;
-  box-shadow: none;
-}
-
-/* A code block has hard edges; the editor's top/bottom fade reads as a scroll list. */
-.v-base .code-area-masked {
-  -webkit-mask-image: none;
-  mask-image: none;
-}
-
-.v-base .code-area {
-  background: linear-gradient(180deg, #0c1222 0%, #060911 100%);
-  border: 2px solid rgba(125, 207, 255, 0.16);
-  border-radius: 30px;
+.cb-card {
+  position: absolute;
+  left: 56px;
+  top: 470px;
+  width: 968px;
+  height: 960px;
+  border: 2px solid rgba(125, 207, 255, 0.18);
+  border-radius: 26px;
+  background: linear-gradient(180deg, #0d1322 0%, #070a13 100%);
   box-shadow:
-    0 30px 90px rgba(0, 0, 0, 0.55),
-    inset 0 0 80px rgba(125, 207, 255, 0.05);
+    0 40px 120px rgba(0, 0, 0, 0.6),
+    inset 0 0 90px rgba(125, 207, 255, 0.05);
+  overflow: hidden;
+}
+
+.cb-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 74px;
+  padding: 0 26px;
+  border-bottom: 1px solid rgba(125, 207, 255, 0.14);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.cb-dot {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  opacity: 0.8;
+}
+.cb-dot.r { background: #f7768e; }
+.cb-dot.y { background: #e0af68; }
+.cb-dot.g { background: #9ece6a; }
+
+.cb-name {
+  margin-left: 8px;
+  font-size: 24px;
+  letter-spacing: 0.4px;
+  color: #7f8bb0;
+}
+
+.cb-body {
+  position: relative;
+  height: 886px;
+  overflow: hidden;
+}
+
+.cb-scroll {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+}
+
+.cb-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  height: 58px;
+}
+
+.cb-line.on {
+  background: linear-gradient(90deg, rgba(125, 207, 255, 0.10), rgba(125, 207, 255, 0.02) 70%, transparent);
+  box-shadow: inset 2px 0 0 rgba(125, 207, 255, 0.55);
+}
+
+.cb-ln {
+  flex: none;
+  width: 78px;
+  padding-right: 20px;
+  text-align: right;
+  font-size: 26px;
+  color: #3f4a6b;
+}
+.cb-line.on .cb-ln {
+  color: #a8c4ff;
+}
+
+.cb-code {
+  white-space: pre;
+  font-size: 36px;
+  line-height: 58px;
+  color: #dce2ff;
+}
+
+.cb-pron { color: #ff8aa8; }
+.cb-fn { color: #7dcfff; }
+.cb-kw { color: #c792ea; }
+.cb-cmt { color: #565f89; font-style: italic; }
+
+.cb-caret {
+  display: inline-block;
+  width: 3px;
+  height: 38px;
+  margin-right: 1px;
+  vertical-align: -6px;
+  background: #7dcfff;
+  box-shadow: 0 0 14px rgba(125, 207, 255, 0.9);
 }
