@@ -3,7 +3,7 @@
 Multi-style + multi-song visual layer powered by `src/songRegistry.ts`.
 Three styles live here, and they work both through the dedicated preview entry point (`styles/index.ts`) and through the unified `LyricStudio` composition in `src/Root.tsx` (`{ variant, songId }`).
 
-- **`base`** — the CSS variant: the real `CenteredLyricScene` wrapped in `<div class="v-base">`. The 3D editor, camera, and engine stay exactly as shipped. It is the control.
+- **`base`** — the CSS variant: the real `CenteredLyricScene` wrapped in `<div class="v-base">`. The 3D camera and engine stay as shipped, but the IDE chrome is hidden and the code area becomes one rounded code block, set in Roboto. It is the control.
 - **`imessage`**, **`pixeldrive`** — scene variants: components that do not use the editor at all. They pull song data via `src/songRegistry.ts` (`engine.rows`, `activeRowAt`, `getSmoothCaretState`, `plainLines`, `chatMeta`, plus the 480Hz scroll in `shared/lyricLayout.ts`).
 
 ## Preview & rendering
@@ -25,7 +25,7 @@ npx remotion render LyricStudio out/the-nights-base.mp4 --codec=h264 --crf=16 --
 
 | Composition | Folder | Idea |
 |---|---|---|
-| `StyleBase` | `base/` | Control — the shipped IDE editor look, no overrides. |
+| `StyleBase` | `base/` | The shipped editor with its chrome hidden, so the lyrics read as one rounded code block. Roboto instead of the mono face, line numbers and token colours kept. |
 | `StyleIMessage` | `imessage/` | Full-bleed iOS Messages screen: status bar, contact header ("her"), and a two-sided thread — blue outgoing bubbles on the right, grey incoming replies on the left, each with a tail. The thread grows from the bottom, "Delivered" under your own active line, iMessage input bar. Light theme, SF Pro everywhere, plain lyric text (no code syntax). |
 | `StylePixelDrive` | `pixeldrive/` | Pixel-art night drive, framed like `reff/videoframe_609.png`: fixed camera, a Honda Beat scooter with its rider holds its lane while skyline, pines, lamps, a bench, and the road dashes slide past at four speeds. The scooter is a traced sprite (`scooterSprite.tsx`), not CSS boxes. Lyrics type in the sky as 5×7 bitmap glyphs. Defaults to the `mr-loverman` song. |
 
@@ -35,7 +35,8 @@ All three share `shared/lyricLayout.ts` (word-safe wrapping + the same criticall
 
 | Family | Files | Loaded by | Used for |
 |---|---|---|---|
-| `JetBrainsMono` | `public/JetBrainsMono-{Regular,Bold}.ttf` | `shared/useMonoFont.ts` | lyric text in `base` (`src/CenteredLyricScene.tsx`) |
+| `Roboto` | `public/Roboto-Latin.woff2` | `base/useRoboto.ts` | all of `base` (variable 400-700, latin subset, Apache-2.0) |
+| `JetBrainsMono` | `public/JetBrainsMono-{Regular,Bold}.ttf` | `shared/useMonoFont.ts` | editor chrome in the legacy `src/` scenes |
 | `SF Pro Display` | `public/SF-Pro-Display-{Regular,Medium,Semibold,Bold}.otf` | `shared/useAppleFont.ts` | all of `imessage` (chrome and bubbles) |
 
 SF Pro is Apple-licensed and not redistributable — it lives in `public/` for local renders only, so do not publish those `.otf` files with the repo.
@@ -73,6 +74,8 @@ SF Pro is Apple-licensed and not redistributable — it lives in `public/` for l
 25. **The skyline needed windows, not boxes.** The far layer put 8-13 windows on a fixed 4-column grid anchored to the building's top-left, so any building wider than ~200px or taller than ~150px read as a plain box behind the pines. Windows are now precomputed per building from its own size (30x36 cells, ~45% left dark, ~14% of the rest full-bright `--skin`), once at module scope, so the per-frame cost does not grow with the window count.
 26. **The headlight fails on purpose.** `beamOn(t)` walks uneven 1.1-4.5s stretches at ~54% on. It uses a small integer hash rather than `rand()`: the sin-based hash returned near-identical sequences for nearby seeds, which left the beam on for 22 of the 30 seconds. The beam is a hot core plus a cool cone, so the lamp reads as a lamp instead of a haze.
 27. **The active lyric line carries a double glow.** `.pd-line.on` stacks two `drop-shadow`s (7px tight, 22px wide) instead of one soft 12px, which is what makes the typed line look lit rather than just bright.
+28. **`base` hides its chrome with `visibility`, not `display`.** Every panel in `src/ideStyles.css` is absolutely positioned, but the code area's height depends on the tab bar and breadcrumb rows above it, so `display: none` would shift the rows ~100px and the camera framing (tuned to `CODE_AREA_TOP`) would land on the wrong line. `visibility: hidden` keeps the boxes and only removes the paint.
+29. **A proportional font on a fixed character grid still works.** `.ch` is a 34.8px box because the engine's caret position is `col * CHAR_W`. Roboto glyphs are centred in those boxes, so the line reads as slightly tracked-out text and the caret never drifts from the letter being typed.
 
 ## Multi-Song Architecture & Fixes
 

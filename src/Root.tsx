@@ -1,7 +1,7 @@
 import React from 'react';
 import { Composition } from 'remotion';
 import { LyricIdeScene } from './LyricIdeScene';
-import { CenteredLyricScene } from './CenteredLyricScene';
+import { BaseScene } from '../styles/base/BaseScene';
 import { DECEMBER_FPS, DECEMBER_FRAMES } from './decemberSong';
 import { THE_NIGHTS_FPS, THE_NIGHTS_FRAMES } from './theNightsSong';
 import { CustomSongPayload, resolveSong, SongId } from './songRegistry';
@@ -17,9 +17,9 @@ const MarkedIdeScene: React.FC<React.ComponentProps<typeof LyricIdeScene>> = (pr
   </>
 );
 
-const MarkedCenteredScene: React.FC<React.ComponentProps<typeof CenteredLyricScene>> = (props) => (
+const MarkedCenteredScene: React.FC<React.ComponentProps<typeof BaseScene>> = (props) => (
   <>
-    <CenteredLyricScene {...props} />
+    <BaseScene {...props} />
     <Watermark />
   </>
 );

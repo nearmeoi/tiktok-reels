@@ -1,6 +1,6 @@
 import React from 'react';
-import { CenteredLyricScene } from '../src/CenteredLyricScene';
 import { CustomSongPayload, SongId } from '../src/songRegistry';
+import { BaseScene } from './base/BaseScene';
 import { IMessageScene } from './imessage/IMessageScene';
 import { PixelDriveScene } from './pixeldrive/PixelDriveScene';
 import { Watermark } from './shared/Watermark';
@@ -27,9 +27,7 @@ export const StylePreview: React.FC<StylePreviewProps> = ({
     ) : variant === 'pixeldrive' ? (
       <PixelDriveScene songId={songId} customSong={customSong} />
     ) : (
-      <div className="v-base">
-        <CenteredLyricScene fadeOutAudio={fadeOutAudio} songId={songId} customSong={customSong} />
-      </div>
+      <BaseScene fadeOutAudio={fadeOutAudio} songId={songId} customSong={customSong} />
     )}
     <Watermark pixel={variant === 'pixeldrive'} />
   </>

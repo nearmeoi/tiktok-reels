@@ -1,0 +1,37 @@
+/* base: the shipped editor with its chrome removed, so the lyric lines read as one
+   code block. The chrome is hidden with `visibility`, not `display`, because the 3D
+   camera framing is tuned to the space those rows occupy. */
+
+.v-base .stage-wrap,
+.v-base .editor {
+  font-family: 'Roboto', system-ui, sans-serif;
+}
+
+.v-base .windowbar,
+.v-base .sidebar,
+.v-base .tabbar,
+.v-base .crumbs {
+  visibility: hidden;
+}
+
+/* The window frame and its shadow would compete with the block, so drop them. */
+.v-base .editor {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+/* A code block has hard edges; the editor's top/bottom fade reads as a scroll list. */
+.v-base .code-area-masked {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.v-base .code-area {
+  background: linear-gradient(180deg, #0c1222 0%, #060911 100%);
+  border: 2px solid rgba(125, 207, 255, 0.16);
+  border-radius: 30px;
+  box-shadow:
+    0 30px 90px rgba(0, 0, 0, 0.55),
+    inset 0 0 80px rgba(125, 207, 255, 0.05);
+}
