@@ -2,6 +2,7 @@ import { buildSongEngine, SongConfig, SongEngine } from './lyricEngine';
 import { DECEMBER_FPS, DECEMBER_FRAMES, decemberEngine } from './decemberSong';
 import { THE_NIGHTS_FPS, THE_NIGHTS_FRAMES, theNightsEngine } from './theNightsSong';
 import { MRLOVERMAN_FPS, MRLOVERMAN_FRAMES, mrlovermanEngine } from './mrlovermanSong';
+import { ABOUTYOU_FPS, ABOUTYOU_FRAMES, aboutYouEngine } from './aboutYouSong';
 
 export type SongChatMeta = {
   readonly contactName: string;
@@ -32,7 +33,7 @@ export type SongEntry = {
   readonly chatMeta: SongChatMeta;
 };
 
-export type SongId = 'december' | 'the-nights' | 'mr-loverman';
+export type SongId = 'december' | 'the-nights' | 'mr-loverman' | 'about-you';
 
 export const SONGS: Readonly<Record<SongId, SongEntry>> = {
   december: {
@@ -99,6 +100,24 @@ export const SONGS: Readonly<Record<SongId, SongEntry>> = {
       contactName: 'her',
       avatarLetter: 'h',
       incomingRows: [3, 5],
+    },
+  },
+  'about-you': {
+    id: 'about-you',
+    title: 'about you',
+    artist: 'the 1975',
+    slug: 'about-you',
+    engine: aboutYouEngine,
+    fps: ABOUTYOU_FPS,
+    frames: ABOUTYOU_FRAMES,
+    plainLines: {
+      2: 'I know a place',
+      3: "It's somewhere I go when I need to remember your face",
+    },
+    chatMeta: {
+      contactName: 'her',
+      avatarLetter: 'h',
+      incomingRows: [3],
     },
   },
 };
