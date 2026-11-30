@@ -4,8 +4,8 @@ import { CHAR_H, CHAR_W, PixelGlyph } from '../pixeldrive/pixelFont';
 // Handle shown on every render so a repost still points back to the account.
 export const WATERMARK_HANDLE = '@nearmii.screen';
 
-// 0.75 puts the handle on the same 6px bit grid as the pixeldrive sprite.
-const PIXEL_SCALE = 0.75;
+// 0.5 keeps whole pixels on screen (4px per bit) and keeps the handle quiet.
+const PIXEL_SCALE = 0.5;
 const PIXEL_TEXT = WATERMARK_HANDLE.toUpperCase();
 
 const PixelHandle: React.FC = () => (
@@ -47,13 +47,13 @@ export const Watermark: React.FC<{ readonly pixel?: boolean }> = ({ pixel = fals
     ) : (
       <span
         style={{
-          padding: '8px 22px',
+          padding: '5px 16px',
           borderRadius: 999,
           background: 'rgba(0, 0, 0, 0.32)',
           fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
-          fontSize: 30,
+          fontSize: 21,
           fontWeight: 600,
-          letterSpacing: 4,
+          letterSpacing: 3,
           color: 'rgba(255, 255, 255, 0.82)',
           textShadow: '0 1px 2px rgba(0, 0, 0, 0.6)',
         }}
