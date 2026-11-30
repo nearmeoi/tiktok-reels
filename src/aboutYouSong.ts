@@ -44,7 +44,7 @@ export const ABOUTYOU_CONFIG: SongConfig = {
   },
   // Scenes read the active row from here: without these the cursor never leaves row 02.
   rowTransitions: [
-    { fromRow: 2, toRow: 3, tMove: 6.4, glideDur: 0.22, toCol: 0 },
+    { fromRow: 2, toRow: 3, tMove: 7.85, glideDur: 0.22, toCol: 0 },
     { fromRow: 3, toRow: 4, tMove: 14.25, glideDur: 0.22, toCol: 0 },
     { fromRow: 4, toRow: 5, tMove: 16.45, glideDur: 0.15, toCol: 0 },
   ],
@@ -63,7 +63,7 @@ export const ABOUTYOU_CONFIG: SongConfig = {
       scope: 's-v1',
       verse: 'verse',
       tabs: 0,
-      segments: [{ text: 'I', cls: 'pron', a: 4.67, b: 6.4 }],
+      segments: [{ text: 'I', cls: 'pron', a: 4.67, b: 8.12 }],
     },
     {
       ln: '04',
@@ -71,9 +71,9 @@ export const ABOUTYOU_CONFIG: SongConfig = {
       verse: 'verse',
       tabs: 0,
       segments: [
-        { text: 'know ', cls: 'fn', a: 6.72, b: 7.5 },
+        { text: 'know ', cls: 'fn', a: 8.12, b: 9.52 },
         { text: 'a ', cls: 'kw', a: 9.52, b: 9.94 },
-        { text: 'place', cls: 'fn', a: 10.3, b: 11.2 },
+        { text: 'place', cls: 'fn', a: 10.0, b: 10.9 },
       ],
     },
     {
