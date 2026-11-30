@@ -4,22 +4,27 @@
   font-family: 'Roboto', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   /* Depth for the rig's rotateX/Y; without it the tilt reads as a skew. */
-  perspective: 1600px;
+  perspective: 1800px;
+  overflow: hidden;
 }
 
-/* Pivot on the active row (y 794 of 1920) so the line being typed holds still
-   while the rest of the card swings. */
-.cb-rig {
+/* The rig pivots on the frame centre, which is where the caret is placed. */
+.cb-cam {
   position: absolute;
   inset: 0;
-  transform-origin: 50% 41.4%;
-  will-change: transform;
+  transform-style: preserve-3d;
+}
+
+/* The focus point (caret x, card middle) is translated onto the frame centre. */
+.cb-plane {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-style: preserve-3d;
 }
 
 .cb-card {
-  position: absolute;
-  left: 56px;
-  top: 470px;
+  position: relative;
   width: 968px;
   height: 960px;
   border: 2px solid rgba(125, 207, 255, 0.18);
