@@ -6,18 +6,6 @@ import { CustomSongPayload, resolveSong, SongId } from '../src/songRegistry';
 
 const STYLES: readonly { id: string; variant: StyleVariant; songId?: SongId }[] = [
   { id: 'StyleBase', variant: 'base' },
-  { id: 'StyleDiff', variant: 'diff' },
-  { id: 'StyleTui', variant: 'tui' },
-  { id: 'StyleCrt', variant: 'crt' },
-  { id: 'StyleLine', variant: 'line' },
-  { id: 'StyleMono', variant: 'mono' },
-  { id: 'StyleFlat', variant: 'flat' },
-  { id: 'StyleHalo', variant: 'halo' },
-  { id: 'StyleTuiLine', variant: 'tuiline' },
-  { id: 'StyleLineCrt', variant: 'linecrt' },
-  { id: 'StyleFlatType', variant: 'flattype' },
-  { id: 'StyleChat', variant: 'chat' },
-  { id: 'StyleTerm', variant: 'term' },
   { id: 'StyleIMessage', variant: 'imessage' },
   { id: 'StylePixelDrive', variant: 'pixeldrive', songId: 'mr-loverman' },
 ];
